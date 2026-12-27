@@ -15,7 +15,7 @@ Edit the files and commit to the `main` branch. GitHub Pages publishes the chang
 ## Files
 
 - `index.html`: the whole game, with rules, art and screens
-- `how-to-play.mp4`, `how-to-play.jpg`: the short tutorial
+- `how-to-play.mp4`, `how-to-play.jpg`: the short tutorial. The narrator is a synthetic voice made with [Kokoro](https://github.com/thewh1teagle/kokoro-onnx); the music and sound effects are original
 - `manifest.webmanifest`, `sw.js`, `icon-*.png`: installing and offline use
 
 ## Credits
