@@ -220,7 +220,7 @@ document.addEventListener("visibilitychange",()=>{if(!AC)return;document.visibil
 /* ---------- Messages between phones ----------
    Phones talk through public MQTT servers, all at once, so one can fail.
    Everything about a game is encrypted between the host and each player. */
-const BROKERS=window.BROKERS||["wss://mqtt.eclipseprojects.io:443/mqtt","wss://broker.emqx.io:8084/mqtt","wss://broker.hivemq.com:8884/mqtt"],PFX="lighthouse-storm/v5/";
+const BROKERS=window.BROKERS||["wss://broker.emqx.io:8084/mqtt","wss://test.mosquitto.org:8081/mqtt","wss://broker.hivemq.com:8884/mqtt"],PFX="lighthouse-storm/v5/";
 const enc=new TextEncoder(),dec=new TextDecoder(),rnd=(n=9)=>[...crypto.getRandomValues(new Uint8Array(n))].map(x=>x.toString(36).padStart(2,"0")).join("");
 const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b))),un64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 function makeBus(onup){

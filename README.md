@@ -20,4 +20,4 @@ Edit the files and commit to the `main` branch. GitHub Pages publishes the chang
 
 ## How phones connect
 
-Phones exchange messages through three free public MQTT servers (Eclipse, EMQX and HiveMQ). They are meant for testing and have no guarantee, so a busy public launch should use its own server. Names, cards and moves are encrypted between the host and each player. An open room's code and its host's name are public.
+Phones exchange messages through three free public MQTT servers (EMQX, Mosquitto and HiveMQ). They are meant for testing and have no guarantee, so a busy public launch should use its own server. Names, cards and moves are encrypted between the host and each player. An open room's code and its host's name are public.
