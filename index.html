@@ -17,7 +17,7 @@ input{width:100%;background:var(--n2);border:2px solid var(--n3);color:var(--f);
 .li{display:grid;gap:7px}.li li,.li button{display:flex;align-items:center;gap:10px;min-height:46px;width:100%;background:var(--n2);border:2px solid var(--n3);border-radius:12px;padding:4px 12px;color:var(--f);text-align:left}.li svg{width:34px;flex:none}.li b{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.li span{color:var(--y);font-size:14px;font-weight:700}
 /* partida: siempre cabe en la pantalla */
 .gm{height:100%;display:grid;gap:clamp(5px,1vh,9px);grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto auto auto auto;grid-template-areas:"top" "op" "tab" "act" "tip" "me" "hand"}
-.top{grid-area:top;display:flex;align-items:center;gap:7px}.top b{flex:1;color:var(--y);font-size:clamp(15px,4.4vw,18px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.top button{min-height:44px;width:44px;padding:0;display:grid;place-items:center;font-size:20px}.top button.sure{width:auto;padding:0 10px;font-size:14px}.top svg{width:24px}
+.top{grid-area:top;display:flex;align-items:center;gap:7px}.top b{flex:1;color:var(--y);font-size:clamp(14px,4.2vw,18px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.top button{min-height:44px;width:44px;padding:0;display:grid;place-items:center;font-size:20px}.top button.sure{width:auto;padding:0 10px;font-size:14px}.top svg{width:24px}
 .op{grid-area:op;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:7px}.op>div{background:var(--n2);border:2px solid transparent;border-radius:12px;padding:5px 8px;font-size:13px}.op .on{border-color:var(--c)}.op b{display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.op .x{display:flex;align-items:center;gap:7px}.op .x>svg{width:30px;flex:none}.op .x>div{flex:1}.sm{display:flex;justify-content:space-between;gap:4px;white-space:nowrap}
 .hs{display:inline-flex;gap:2px;vertical-align:-2px}.hs svg{width:14px;height:13px}
 .tab{grid-area:tab;min-height:0;background:var(--n2);border:3px solid var(--n3);border-radius:14px;padding:8px 10px;display:flex;gap:12px;align-items:center;overflow:hidden}.tab.on{border-color:var(--t)}.tc{height:100%;max-height:270px;aspect-ratio:5/7;flex:0 1 auto;max-width:40%;display:flex;flex-direction:column;justify-content:center;text-align:center;font-size:12px;color:var(--m)}.tc>div{min-height:0;flex:0 1 auto;display:flex;justify-content:center}.tc svg{width:100%;height:auto;max-height:100%}
@@ -36,7 +36,8 @@ dialog{background:var(--n2);color:var(--f);border:2px solid var(--n3);border-rad
 .cl{display:grid;grid-template-columns:44px 1fr;gap:6px 11px;align-items:center;font-size:14px;line-height:1.2}.cl svg{width:44px;border-radius:7px}.cl b{color:var(--y)}#pg li,#pg p{font-size:clamp(14px,4vw,17px)}#pg ol{padding-left:22px;display:grid;gap:clamp(5px,1.3vh,12px)}#pg .fig{display:flex;justify-content:center;gap:12px;flex:0 1 150px;min-height:0}#pg .fig>svg{height:100%;max-height:150px;width:auto}
 @media(max-height:480px){.cl{grid-template-columns:34px 1fr 34px 1fr;font-size:12.5px;gap:4px 9px}.cl svg{width:34px}#dl{max-width:680px}#pg .fig{display:none}}
 .dk{position:absolute;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom));text-align:center;font-weight:700;font-size:clamp(17px,5vw,22px);color:#fff;-webkit-text-stroke:6px #0d1f33;paint-order:stroke fill;animation:band .3s 1s both}.vs{animation-delay:2.7s!important}.dt{width:100%;border-collapse:collapse;font-size:clamp(13px,3.9vw,16px)}.dt td,.dt th{padding:clamp(2px,.75vh,6px) 4px;text-align:right;border-bottom:1px solid var(--n3)}.dt td:first-child,.dt th:first-child{text-align:left}.dt tr:last-child{color:var(--y);font-weight:700}
-.emo{position:absolute;left:50%;top:22%;display:grid;justify-items:center;margin-left:-70px;width:140px;font-size:58px;animation:emo 1.7s both}.emo svg{width:76px}@keyframes emo{0%{transform:scale(0)}15%{transform:scale(1.15)}25%,75%{transform:none;opacity:1}to{transform:translateY(-40px);opacity:0}}
+.op .out{opacity:.45}.tc{line-height:1.25}.tc .sl{color:#ffb09c;font-weight:700}.tip.fc{gap:7px;padding:4px 6px}.tip.fc button{flex:1;min-width:0;font-size:22px;background:var(--n2);border-color:var(--n3)}.emo b{font-size:17px;color:#fff;-webkit-text-stroke:5px var(--n);paint-order:stroke fill;white-space:nowrap}
+.emo{position:absolute;left:50%;top:18%;display:grid;justify-items:center;margin-left:-70px;width:140px;font-size:58px;animation:emo 2.6s both}.emo svg{width:76px}@keyframes emo{0%{transform:scale(0)}15%{transform:scale(1.15)}25%,75%{transform:none;opacity:1}to{transform:translateY(-40px);opacity:0}}
 #fx{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:9}#fx.tapme{pointer-events:auto}#fx b{color:var(--y);font-size:34px;text-align:center;-webkit-text-stroke:8px var(--n);paint-order:stroke fill}#fx i{font-style:normal;font-weight:700;display:block;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .vs{position:absolute;inset:0;display:flex;flex-direction:column;animation:out .3s 2.4s forwards}.bd{position:relative;display:flex;align-items:center;gap:16px;padding:0 24px;overflow:hidden;border-bottom:6px solid var(--n);animation:inl .45s cubic-bezier(.2,1.2,.4,1) both}.bd.rt{flex-direction:row-reverse;animation-name:inr}.bd svg{width:min(42vw,25vh,230px);flex:none;position:relative}.bd b{position:relative;font-size:clamp(28px,8vw,48px)!important;color:#fff!important;overflow:hidden;text-overflow:ellipsis}.ray{position:absolute;inset:0;opacity:.35;background:repeating-linear-gradient(-14deg,var(--h) 0 10px,transparent 10px 46px);animation:ray 1.2s linear infinite}
 .vv{position:absolute;left:50%;top:50%;width:112px;height:112px;margin:-56px;border-radius:50%;background:var(--y);color:#14263a;border:7px solid var(--n);display:grid;place-items:center;font-size:48px;font-weight:900;animation:boom .4s .65s cubic-bezier(.2,1.6,.4,1) both}.vv.t{top:33.3%}
@@ -93,27 +94,28 @@ ART.oil='<circle cx="100" cy="86" r="66" fill="#a3546a"/><circle cx="100" cy="86
 
 const gm=n=>`${n} gem${n===1?"":"s"}`;
 /* ---------- Rules ---------- */
-const HAND=6,PLAYS=2,WASH=3,bold=n=>n>=6?4:n>=4?2:0,goal=n=>n===2?20:n===3?18:15;
+const HAND=6,PLAYS=2,bold=n=>n>=6?4:n>=4?2:0,goal=n=>n===2?20:n===3?18:15;
 const DECK=n=>n===2?{storm:8,shell:12,pearl:10,anchor:6,lantern:4,spyglass:5,compass:4,seagull:4,wave:4,oil:4,raft:3}
-  :{storm:n===3?13:15,shell:18,pearl:15,anchor:9,lantern:n+3,spyglass:5,compass:4,seagull:6,wave:6,oil:4,raft:4};
+  :{storm:11,shell:18,pearl:15,anchor:9,lantern:n+3,spyglass:5,compass:4,seagull:6,wave:6,oil:4,raft:4};
 let EV=Date.now()%1e9;const event=(G,t,o)=>G.ev={id:++EV,t,...o};
 const mix=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 function newGame(names){
   const n=names.length,q=DECK(n),d=[];for(const k in q)for(let i=0;i<q[k];i++)d.push(k);mix(d);
-  const P=names.map(name=>({name,light:3,pts:0,hand:["lantern"],extra:0,peek:[],note:""}));
+  const P=names.map(name=>({name,light:3,pts:0,hand:["lantern"],out:false,extra:0,peek:[],note:""}));
   for(const p of P)while(p.hand.length<3){const i=d.findIndex(k=>C[k].t==="Action");p.hand.push(d.splice(i,1)[0])}
   const G={d,P,turn:0,start:0,final:false,gift:0,kept:0,pot:0,min:1,drawn:0,plays:0,danger:false,last:null,hid:-1,n:0,fin:null,pub:""};
   G.turn=G.start=Math.floor(Math.random()*n);say(G,-1,"",`${P[G.turn].name} goes first. The deck has ${G.d.length} cards, and ${q.storm} are Storms.`);event(G,"start");return G;
 }
+const alive=G=>G.P.map((_,i)=>i).filter(i=>!G.P[i].out);
 function say(G,p,mine,all){G.pub=all;G.P.forEach((x,i)=>x.note=i===p?mine:all)}
-function best(G,why){const L=G.P.map((_,i)=>i),sc=i=>G.P[i].pts*10+G.P[i].light,mx=Math.max(...L.map(sc));end(G,L.filter(i=>sc(i)===mx),why)}
-function next(G){G.P[G.turn].peek=[];const gift=G.gift;G.gift=0;G.turn=(G.turn+1)%G.P.length;
-  if(G.turn===G.start&&G.final)return best(G,"The last round is over.");const j=G.P[G.turn];G.drawn=G.plays=G.kept=0;G.pot=gift;G.min=1+j.extra;j.extra=0;
+function best(G,why){const L=alive(G),sc=i=>G.P[i].pts*10+G.P[i].light,mx=Math.max(...L.map(sc));end(G,L.filter(i=>sc(i)===mx),why)}
+function next(G){G.P[G.turn].peek=[];const gift=G.gift;G.gift=0;let round=false;do{G.turn=(G.turn+1)%G.P.length;if(G.turn===G.start)round=true}while(G.P[G.turn].out);
+  if(round&&G.final)return best(G,"The last round is over.");const j=G.P[G.turn];G.drawn=G.plays=G.kept=0;G.pot=gift;G.min=1+j.extra;j.extra=0;
   if(gift)j.note+=` You picked up ${gm(gift)}!`;
-  if(G.P.every(x=>x===j||x.pts>j.pts)&&j.hand.length<HAND){const i=G.d.findIndex(k=>C[k].t==="Action");if(i>=0){const k=G.d.splice(i,1)[0];j.hand.push(k);j.note+=` You're last, so you get a free ${C[k].n}.`}}}
+  if(G.P.every(x=>x===j||x.out||x.pts>j.pts)&&j.hand.length<HAND){const i=G.d.findIndex(k=>C[k].t==="Action");if(i>=0){const k=G.d.splice(i,1)[0];j.hand.push(k);j.note+=` You're last, so you get a free ${C[k].n}.`}}}
 function bank(G){const j=G.P[G.turn],b=G.pot+(G.pot?bold(G.drawn):0);j.pts+=b;G.pot=0;return b}
 function end(G,w,why){G.fin={w,why};G.danger=false;event(G,"win",{w})}
-const rivals=(G,p,k)=>G.P.map((_,i)=>i).filter(i=>i!==p&&(k!=="seagull"||G.P[i].hand.length));
+const rivals=(G,p,k)=>alive(G).filter(i=>i!==p&&(k!=="seagull"||G.P[i].hand.length));
 const canPlay=(G,p,k)=>!G.fin&&!G.danger&&G.turn===p&&G.plays<PLAYS&&C[k].t==="Action"&&!(k==="oil"&&G.P[p].light>2)&&!(k==="seagull"&&!rivals(G,p,k).length)&&!(k==="compass"&&G.d.length<2)&&!(k==="raft"&&G.pot<2);
 function act(G,p,m){
   if(G.fin||p!==G.turn||!m)return;const j=G.P[p],N=j.name;
@@ -126,11 +128,11 @@ function act(G,p,m){
     else{j.hand.push(k);G.kept++;say(G,p,`You got a card: ${C[k].n}.`,`${N} drew a card.`)}
   }else if((m.a==="shield"||m.a==="hit")&&G.danger){
     const i=j.hand.indexOf("lantern");if(m.a==="shield"&&i<0)return;
-    G.danger=false;j.peek=[];G.d.splice(Math.floor(Math.random()*(G.d.length+1)),0,"storm");
+    G.danger=false;
     if(m.a==="shield"){event(G,"shield",{p});j.hand.splice(i,1);say(G,p,"Your Lantern blocked the Storm!",`${N} blocked a Storm with a Lantern.`)}
     else{event(G,"hit",{p,w:j.light===1});const lost=G.pot;j.light--;G.gift=Math.floor(lost/2);G.pot=0;
       if(j.light)say(G,p,`You lost 1 life and ${gm(lost)}.`,`${N} lost 1 life and the gems at risk.`);
-      else{const x=Math.min(WASH,j.pts);j.pts-=x;j.light=2;say(G,p,`No lives left! You lose ${gm(x)} and get 2 new lives.`,`${N} ran out of lives and lost ${gm(x)}.`)}next(G)}
+      else{j.out=true;j.hand=[];j.peek=[];say(G,p,"You have no lives left. You're out!",`${N} has no lives left and is out!`);const L=alive(G);if(L.length===1)return end(G,L,`${N} has no lives left.`)}next(G)}
   }else if(m.a==="save"&&!G.danger&&G.drawn>=G.min){
     const x=G.pot?bold(G.drawn):0,b=bank(G);event(G,"save",{p,v:b,b:!!x});say(G,p,`You kept ${gm(b)}${x?`, with a +${x} bonus`:""}.`,`${N} kept ${gm(b)}${x?`, with a +${x} bonus`:""}.`);
     reach(G,j);next(G)
@@ -148,9 +150,9 @@ function act(G,p,m){
 }
 function reach(G,j){if(j.pts>=goal(G.P.length)&&!G.final){G.final=true;G.pub+=" Last round!";G.P.forEach(x=>x.note+=" Last round!")}}
 /* What one player is allowed to see */
-const viewOf=(G,p)=>({me:p,turn:G.turn,pot:p===G.turn||G.fin?G.pot:null,min:G.min,drawn:G.drawn,plays:G.plays,danger:G.danger,n:G.n,ev:G.ev,fin:G.fin,final:G.final,left:G.d.length,risk:p===G.turn&&G.d.length?Math.round(100*G.d.filter(k=>k==="storm").length/G.d.length):0,goal:goal(G.P.length),
+const viewOf=(G,p)=>({me:p,turn:G.turn,pot:p===G.turn||G.fin?G.pot:null,min:G.min,drawn:G.drawn,plays:G.plays,danger:G.danger,n:G.n,ev:G.ev,fin:G.fin,final:G.final,left:G.d.length,storms:G.d.filter(k=>k==="storm").length,risk:p===G.turn&&G.d.length?Math.round(100*G.d.filter(k=>k==="storm").length/G.d.length):0,goal:goal(G.P.length),
   last:G.hid>=0&&G.hid!==p?"back":G.last,hand:G.P[p].hand.map(k=>({k,ok:canPlay(G,p,k),to:canPlay(G,p,k)?rivals(G,p,k):[]})),peek:G.P[p].peek,note:G.P[p].note,
-  P:G.P.map((x,i)=>({name:x.name,light:x.light,pts:x.pts,cards:x.hand.length-(i===G.turn&&i!==p&&!G.fin?Math.min(G.kept,x.hand.length):0)}))});
+  P:G.P.map((x,i)=>({name:x.name,light:x.light,out:x.out,pts:x.pts,cards:x.hand.length-(i===G.turn&&i!==p&&!G.fin?Math.min(G.kept,x.hand.length):0)}))});
 
 const deckOf=n=>{const q=DECK(n),all=Object.values(q).reduce((a,b)=>a+b)-2*n;return{q,all,act:Object.keys(q).filter(k=>C[k].t==="Action").reduce((a,k)=>a+q[k],0)-2*n}};
 
@@ -205,7 +207,7 @@ function play(ev,P,v){
   if(ev.t==="draw"){const c=v&&v.last!=="back"&&C[v.last]?.v;return snd(c?"t"+c:"draw")}
   if(ev.t==="storm"){snd("storm");shake();return show('<div class="fl"></div><svg class="bolt" viewBox="0 0 60 120"><path d="M36 0 6 66h20L16 120 56 46H34L48 0z" fill="#ffc93c"/></svg>',900)}
   if(ev.t==="shield"){snd("shield");return show(`<div class="duel solo"><div class="gl">${who(ev.p)}</div><b>Blocked!</b></div>`,1300)}
-  if(ev.t==="hit"){snd("hit");shake();return show(`<div class="duel solo">${who(ev.p,"ouch")}<b class="bad">${ev.w?"Out of lives!":"-1 life"}</b></div>`,1400)}
+  if(ev.t==="hit"){snd("hit");shake();return show(`<div class="duel solo">${who(ev.p,"ouch")}<b class="bad">${ev.w?"Out!":"-1 life"}</b></div>`,1400)}
   if(ev.t==="save"){snd(ev.b?"bold":ev.v?"save":"draw");return ev.v?show(`<div class="duel solo">${who(ev.p,"hop")}<b>+${ev.v} ${ev.v===1?"gem":"gems"}${ev.b?" Bonus!":""}</b></div>`,1300):0}
   if(ev.t==="play"){snd(k);return ev.to==null?show(`<div class="duel solo"><div class="ro2">${who(ev.p,"hop")}<div class="cd">${card(k)}</div></div><b>${TXT[k]}</b></div>`,1300):
     show(`<div class="duel"><div class="ro2"><div class="a">${who(ev.p,"lunge")}<i>${N(ev.p)}</i></div><div class="a">${who(ev.to,"flip ouch late")}<i>${N(ev.to)}</i></div><div class="cd fly">${card(k)}</div></div><b class="pop">${TXT[k]}</b></div>`,1600)}
@@ -220,7 +222,7 @@ document.addEventListener("visibilitychange",()=>{if(!AC)return;document.visibil
 /* ---------- Messages between phones ----------
    Phones talk through public MQTT servers, all at once, so one can fail.
    Everything about a game is encrypted between the host and each player. */
-const BROKERS=window.BROKERS||["wss://broker.emqx.io:8084/mqtt","wss://test.mosquitto.org:8081/mqtt","wss://broker.hivemq.com:8884/mqtt"],PFX="lighthouse-storm/v5/";
+const BROKERS=window.BROKERS||["wss://broker.emqx.io:8084/mqtt","wss://test.mosquitto.org:8081/mqtt","wss://broker.hivemq.com:8884/mqtt"],PFX="lighthouse-storm/v6/";
 const enc=new TextEncoder(),dec=new TextDecoder(),rnd=(n=9)=>[...crypto.getRandomValues(new Uint8Array(n))].map(x=>x.toString(36).padStart(2,"0")).join("");
 const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b))),un64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 function makeBus(onup){
@@ -244,9 +246,9 @@ const keys=async()=>{const k=await crypto.subtle.generateKey({name:"ECDH",namedC
 const secretWith=async(k,pub)=>crypto.subtle.deriveKey({name:"ECDH",public:await crypto.subtle.importKey("raw",un64(pub),{name:"ECDH",namedCurve:"P-256"},false,[])},k.privateKey,{name:"AES-GCM",length:256},false,["encrypt","decrypt"]);
 const seal=async(a,o)=>{const i=crypto.getRandomValues(new Uint8Array(12));return{i:b64(i),d:b64(await crypto.subtle.encrypt({name:"AES-GCM",iv:i},a,enc.encode(JSON.stringify(o))))}};
 const unseal=async(a,m)=>JSON.parse(dec.decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:un64(m.i)},a,un64(m.d))));
-const topicOf=async c=>b64(await crypto.subtle.digest("SHA-256",enc.encode("ls5"+c))).replace(/[^A-Za-z0-9]/g,"").slice(0,16);
+const topicOf=async c=>b64(await crypto.subtle.digest("SHA-256",enc.encode("ls6"+c))).replace(/[^A-Za-z0-9]/g,"").slice(0,16);
 const ABC="ABCDEFGHJKMNPQRSTUVWXYZ23456789",isCode=c=>typeof c==="string"&&/^[A-Z2-9]{5}$/.test(c),awake=()=>navigator.wakeLock?.request("screen").catch(()=>{});
-const NONET="No connection. Check this phone's internet and try again.",store=o=>{try{o?localStorage.setItem("ls-room",JSON.stringify({...o,at:Date.now()})):localStorage.removeItem("ls-room")}catch{}},stored=()=>{try{const s=JSON.parse(localStorage.getItem("ls-room"));return s&&isCode(s.code)&&Date.now()-s.at<3*36e5?s:null}catch{return null}};
+const NONET="No connection. Check this phone's internet and try again.",store=o=>{try{o?localStorage.setItem("ls-room6",JSON.stringify({...o,at:Date.now()})):localStorage.removeItem("ls-room6")}catch{}},stored=()=>{try{const s=JSON.parse(localStorage.getItem("ls-room6"));return s&&isCode(s.code)&&Date.now()-s.at<3*36e5?s:null}catch{return null}};
 let net=null;
 function hang(){if(!net)return;const N=net;net=null;N.dead=true;(N.timers||[]).forEach(clearInterval);N.bus.end()}
 /* Host */
@@ -258,7 +260,8 @@ async function host(open,old){
   try{N.kp=await keys();N.topic=await topicOf(code)}catch{return home("This browser can't play online. Open the game from its web link.")}if(N.dead)return;
   const send=async(id,o)=>{const w=N.who.get(id);if(w){const m=await seal(w.a,o);if(!N.dead)N.bus.pub("g/"+id,{t:"e",...m})}};
   const away=()=>N.seats.filter((s,i)=>i&&G&&Date.now()-s.last>15000).map(s=>s.name);
-  N.push=()=>{const aw=away();off=aw.length?`${aw.join(" and ")} ${aw.length>1?"are":"is"} away. The computer is helping.`:"";N.seats.forEach((s,i)=>{if(i&&s.id)send(s.id,{t:"s",rev:++N.rev,ack:s.q||0,off:aw.filter(n=>n!==s.name).length?off:"",names:N.seats.map(x=>x.name),v:G?viewOf(G,i):null})});store({role:"host",code,open:N.open,G,seats:N.seats.map(({name,key})=>({name,key}))})};
+  N.push=()=>{const aw=away();off=aw.length?`${aw.join(" and ")} ${aw.length>1?"are":"is"} away. The computer is helping.`:"";N.seats.forEach((s,i)=>{if(i&&s.id)send(s.id,{t:"s",rev:++N.rev,ack:s.q||0,emos:N.emos.filter(x=>Date.now()-x.at<9000).map(({id,p,e})=>({id,p,e})),off:aw.filter(n=>n!==s.name).length?off:"",names:N.seats.map(x=>x.name),v:G?viewOf(G,i):null})});store({role:"host",code,open:N.open,G,seats:N.seats.map(({name,key})=>({name,key}))})};
+  N.emos=[];N.relay=o=>{if(N.emos.some(x=>x.id===o.id))return;N.emos=[...N.emos.filter(x=>Date.now()-x.at<9000),{...o,at:Date.now()}].slice(-8);emote(o);N.tell({t:"emo",o})};
   N.tell=o=>N.seats.forEach((s,i)=>i&&s.id&&send(s.id,o));
   N.bus.on("ask",()=>{if(N.open&&Date.now()-lastInfo>900){lastInfo=Date.now();setTimeout(info,Math.random()*400)}});
   N.bus.on("h/"+N.topic,async d=>{if(net!==N||typeof d.id!=="string"||!/^[a-z0-9]{8,40}$/.test(d.id))return;
@@ -270,7 +273,7 @@ async function host(open,old){
       s.last=Date.now();if(s.bye)s.bye=false;N.push();if(G)draw();return}
     if(!s){N.bus.pub("g/"+d.id,{t:"rehi"});return}const was=Date.now()-s.last>15000;s.last=Date.now();
     if(m.a==="bye"){s.last=0;if(!G){N.seats.splice(N.seats.indexOf(s),1);lobby();info()}N.push();if(G)draw()}
-    if(m.a==="emo")emote(N.seats.indexOf(s),m.e);
+    if(m.a==="emo"){if(V&&typeof m.id==="string"&&m.id.length<30&&REACT.includes(m.e))N.relay({id:m.id,p:N.seats.indexOf(s),e:m.e});return}
     if(m.a==="move"&&G&&Number.isInteger(m.q)){if(m.q>(s.q||0)){s.q=m.q;const x=m.m||{};act(G,N.seats.indexOf(s),{a:x.a,i:x.i,k:x.k,to:x.to});refresh()}else N.push()}else if(was&&G){N.push();draw()}});
   N.timers.push(setInterval(()=>{if(!G){const n=N.seats.length;N.seats=N.seats.filter((s,i)=>!i||Date.now()-s.last<22000);if(n!==N.seats.length){lobby();info()}}const o=off;N.push();if(o!==off&&G)draw();robots()},4000));
 }
@@ -282,10 +285,11 @@ async function join(code,key=rnd(12)){
   N.hello=()=>{if(!N.a)N.bus.pub("h/"+N.topic,{t:"hi",id:N.id,pub:N.kp.pub});else if(!N.in)say({a:"join",key,name:me})};
   N.bus.on("g/"+N.id,async d=>{if(net!==N)return;if(d.t==="rehi"){if(N.a){N.a=null;N.in=false;N.hello()}return}
     if(d.t==="wel"&&!N.a){try{N.a=await secretWith(N.kp.k,d.pub)}catch{return}return N.hello()}if(d.t!=="e"||!N.a)return;let m;try{m=await unseal(N.a,d)}catch{return}if(net!==N)return;N.rx=Date.now();
-    if(m.t==="no")return home(m.no);if(m.t==="end")return home("The host closed the room.");if(m.t==="emo")return emote(m.p,m.e);
-    if(m.t==="s"&&m.rev>N.rev){N.rev=m.rev;N.in=true;N.names=m.names;if(N.move&&m.ack>=N.move.q)N.move=null;N.q=Math.max(N.q,m.ack);store({role:"guest",code,key});const j=JSON.stringify([m.v,m.off]);if(j===N.old&&V)return;N.old=j;off=m.off;if(m.v){V=m.v;draw()}else{V=null;lobby()}}});
+    if(m.t==="no")return home(m.no);if(m.t==="end")return home("The host closed the room.");if(m.t==="emo"){N.mine=N.mine.filter(x=>x.id!==m.o?.id);return emote(m.o)}
+    if(m.t==="s"&&m.rev>N.rev){if(Array.isArray(m.emos)&&V)m.emos.forEach(o=>{N.mine=N.mine.filter(x=>x.id!==o?.id);emote(o)});N.rev=m.rev;N.in=true;N.names=m.names;if(N.move&&m.ack>=N.move.q)N.move=null;N.q=Math.max(N.q,m.ack);store({role:"guest",code,key});const j=JSON.stringify([m.v,m.off]);if(j===N.old&&V)return;N.old=j;off=m.off;if(m.v){V=m.v;draw()}else{V=null;lobby()}}});
+  N.mine=[];N.emo=o=>{N.mine.push({...o,at:Date.now()});say({a:"emo",id:o.id,e:o.e})};
   N.do=m=>{if(N.move)return;N.move={a:"move",q:++N.q,m};say(N.move)};
-  N.hello();N.timers.push(setInterval(()=>{const now=Date.now();if(!N.in){N.hello();if(now-N.t0>16000&&!V)home(N.bus.up()?"No room answers to that code. Check it, or ask the host to open the game.":NONET)}else if(N.move)say(N.move);
+  N.hello();N.timers.push(setInterval(()=>{const now=Date.now();if(!N.in){N.hello();if(now-N.t0>16000&&!V)home(N.bus.up()?"No room answers to that code. Check it, or ask the host to open the game.":NONET)}else{if(N.move)say(N.move);N.mine=N.mine.filter(x=>now-x.at<9000);N.mine.forEach(o=>say({a:"emo",id:o.id,e:o.e}))}
     if(N.rx&&now-N.rx>15000&&off!=="Waiting for the host's phone…"){off="Waiting for the host's phone…";N.old="";V?draw():lobby()}},1500),setInterval(()=>N.in&&say({a:"ping"}),5000));
 }
 /* Open rooms */
@@ -302,7 +306,7 @@ const HEART='<path d="M8 14C-4 6 2-2 8 3c6-5 12 3 0 11z"',lives=n=>`<span class=
 const GEM=`<svg viewBox="0 0 48 44" aria-hidden="true">${gem(24,22,20,"#4fc3c7","#8fe6e4","#2a8f9c")}</svg>`,pl=(n,w)=>`${n} ${w}${n===1?"":"s"}`;
 const ICON=()=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l6 5V4L7 9z" fill="currentColor"/><path d="${quiet?"M16 9l6 6M22 9l-6 6":"M16 8.500q3 3.500 0 7M19 6q5 6 0 12"}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`;
 const setName=()=>{const e=$("nm");if(e){me=clean(e.value);try{localStorage.setItem("ls-name",me)}catch{}}return me},nameBox=()=>`<div class="fu"><label for="nm">Your name</label><input id="nm" maxlength="14" autocomplete="off" value="${esc(me)}"></div>`;
-const wipe=()=>{lastEv=null;wasOn=false;sel=-1;clearTimeout(fxT);clearTimeout(botT);fx.innerHTML="";fx.className="";for(const i in seenPts)delete seenPts[i]};
+const wipe=()=>{emoOn=false;lastEv=null;wasOn=false;sel=-1;clearTimeout(fxT);clearTimeout(botT);fx.innerHTML="";fx.className="";for(const i in seenPts)delete seenPts[i]};
 function home(err=""){
   if(net?.role==="host"&&net.push)net.tell({t:"end"});if(net?.role==="guest"&&net.say)net.say({a:"bye"});const N=net;net=null;if(N){N.dead=N.role!=="host"&&N.role!=="guest";N.timers.forEach(clearInterval);setTimeout(()=>{N.dead=true},400);N.bus.end()}
   G=V=null;mode="";off="";wipe();const s=stored(),h=/^#[A-Z0-9]{5}$/i.test(location.hash)?location.hash.slice(1).toUpperCase():"";
@@ -321,33 +325,36 @@ function lobby(){
   </div><div class="col"><ul class="li">${L.map((n,i)=>`<li>${who(i)}<b>${esc(n)}</b>${i?"":"<span>Host</span>"}</li>`).join("")}</ul>${h?`<button class="big" data-a="start"${L.length>1?"":" disabled"}>${L.length>1?"Start game":"Waiting for players…"}</button>`:""}<button class="s" data-a="home">Leave</button></div></div>`;
 }
 function cover(){play(G.ev,G.P);const p=G.P[G.turn];sel=-1;app.innerHTML=`<div class="st" style="text-align:center"><p>${esc(G.pub)}</p><div class="crew">${who(G.turn)}</div><h2>Pass the phone to ${esc(p.name)}</h2><button class="big" data-a="ready" id="ready">I'm ${esc(p.name)}</button></div>`;$("ready").focus()}
-const REACT=["👏","😱","😂","🍀"];let sel=-1,sure=0;
+const REACT=["👏","😱","😂","🍀"];let sel=-1,sure=0,emoOn=false;
+const faces=()=>REACT.map(e=>`<button class="em" data-a="emo" data-e="${e}" aria-label="React ${e}">${e}</button>`).join("");
 function draw(){
   const v=V,m=v.P[v.me],on=v.turn===v.me&&!v.fin,need=v.min-v.drawn,f=document.activeElement?.id,nu=v.n!==seen&&seen>=0;seen=v.n;if(!v.hand[sel])sel=-1;const c=v.hand[sel],k=c&&C[c.k],wait=net?.move,names=a=>a.map(i=>v.P[i].name).join(" and ");
-  const h=v.fin?v.fin.w.length>1?`${names(v.fin.w)} tie!`:mode!=="local"&&v.fin.w[0]===v.me?"You win!":`${names(v.fin.w)} wins!`:on?v.danger?"Storm!":"Your turn":`${v.P[v.turn].name}'s turn`;
+  const h=v.fin?v.fin.w.length>1?`${names(v.fin.w)} tie!`:mode!=="local"&&v.fin.w[0]===v.me?"You win!":`${names(v.fin.w)} wins!`:m.out?"You're out!":on?v.danger?"Storm!":"Your turn":`${v.P[v.turn].name}'s turn`;
   const plus=v.drawn>=6?4:v.drawn>=4?2:0,keep=v.pot?v.pot+plus:0;
   const tip=k?`<p><b>${k.n}.</b> ${k.d}${on&&!c.ok&&k.t==="Action"?` <b>${why(v,c.k)}</b>`:""}</p>${k.t==="Action"?`<button data-a="play" id="pl"${c.ok&&!wait?"":" disabled"}>Play</button>`:""}`:
     `<p>${v.fin?"Thanks for playing!":on&&v.peek.length?`Next cards: <b>${v.peek.map(x=>C[x].n).join(", then ")}</b>`:on&&v.danger?"Your Lantern can block it. Without one, you lose a life and your gems at risk.":on&&need>0?`${v.drawn?"":"Start here: "}draw ${need===1?"a card":need+" cards"}. Tap your cards below to see what they do.`:on&&v.pot?`Keep your gems now, or draw again?${plus<4?` ${(plus?6:4)-v.drawn} more ${(plus?6:4)-v.drawn===1?"card":"cards"} for a +${plus?4:2} bonus.`:""}`:on?"No gems at risk. Draw again, or end your turn.":"Tap a card to see what it does. Send a reaction while you wait!"}</p>`;
-  const act=v.fin?mode==="guest"?REACT.map(e=>`<button class="em" data-a="emo" data-e="${e}" aria-label="React ${e}">${e}</button>`).join(""):'<button data-a="again" id="b1">Play again</button>':
+  const act=v.fin?mode==="guest"?faces():'<button data-a="again" id="b1">Play again</button>':
     on&&v.danger?`<button data-a="shield" id="b1"${v.hand.some(x=>x.k==="lantern")&&!wait?"":" disabled"}>Use Lantern</button><button class="r" data-a="hit" id="b2"${wait?" disabled":""}>Lose 1 life</button>`:
-    on?`<button data-a="draw" id="b1"${wait?" disabled":""}>Draw a card</button><button class="s" data-a="save" id="b2"${need<=0&&!wait?"":" disabled"}>${keep?`Keep ${pl(keep,"gem")}`:"End turn"}</button>`:REACT.map(e=>`<button class="em" data-a="emo" data-e="${e}" aria-label="React ${e}">${e}</button>`).join("");
-  app.innerHTML=`<div class="gm"><div class="top"><b>${v.final&&!v.fin?"Last round!":`Goal: ${v.goal} gems`}</b><button class="s" data-a="sound" aria-label="Sound" aria-pressed="${!quiet}">${ICON()}</button><button class="s" data-a="help" aria-label="How to play">?</button><button class="s" data-a="leave" aria-label="Leave the game">✕</button></div>
-  <div class="op">${v.P.map((x,i)=>i===v.me?"":`<div class="${i===v.turn&&!v.fin?"on":""}"><div class="x">${who(i)}<div><b>${esc(x.name)}</b>${lives(x.light)}</div></div>${bar(x,i,v.goal)}<div class="sm"><span>${pl(x.pts,"gem")}</span><span>${pl(x.cards,"card")}</span></div></div>`).join("")}</div>
-  <div class="tab${on?" on":""}"><div class="tc"><div${nu?' class="nu"':""}>${v.last&&v.last!=="back"?card(v.last):BACK}</div>${v.left} left</div><div class="i"><h2>${esc(h)}</h2>${v.fin?`<p class="nt fw">${esc(v.fin.why)}</p><div class="rank">${v.P.map((x,i)=>[x,i]).sort((a,b)=>b[0].pts-a[0].pts).map(([x])=>`<div><span>${esc(x.name)}</span><span>${pl(x.pts,"gem")}</span></div>`).join("")}</div>`:`<p class="nt" aria-live="polite">${esc(off||v.note)}</p>${on?`<div class="gr">${GEM}<b>${v.pot}</b><span>at risk</span></div>${v.danger?"":`<div class="rk"><span>Storm chance ${v.risk}%</span><i><u style="width:${Math.min(100,v.risk*2.5)}%"></u></i></div>`}`:`<p>Cards drawn: <b>${v.drawn}</b></p>`}`}</div></div>
-  <div class="act">${act}</div><div class="tip">${tip}</div>
+    on?`<button data-a="draw" id="b1"${wait?" disabled":""}>Draw a card</button><button class="s" data-a="save" id="b2"${need<=0&&!wait?"":" disabled"}>${keep?`Keep ${pl(keep,"gem")}`:"End turn"}</button>`:faces();
+  app.innerHTML=`<div class="gm"><div class="top"><b>${v.final&&!v.fin?"Last round!":`Goal: ${v.goal} gems`}</b>${mode==="host"||mode==="guest"?`<button class="s" data-a="face" aria-label="Reactions" aria-pressed="${emoOn}">😀</button>`:""}<button class="s" data-a="sound" aria-label="Sound" aria-pressed="${!quiet}">${ICON()}</button><button class="s" data-a="help" aria-label="How to play">?</button><button class="s" data-a="leave" aria-label="Leave the game">✕</button></div>
+  <div class="op">${v.P.map((x,i)=>i===v.me?"":`<div class="${i===v.turn&&!v.fin?"on":""}${x.out?" out":""}"><div class="x">${who(i)}<div><b>${esc(x.name)}</b>${lives(x.light)}</div></div>${bar(x,i,v.goal)}<div class="sm"><span>${pl(x.pts,"gem")}</span><span>${x.out?"Out":pl(x.cards,"card")}</span></div></div>`).join("")}</div>
+  <div class="tab${on?" on":""}"><div class="tc"><div${nu?' class="nu"':""}>${v.last&&v.last!=="back"?card(v.last):BACK}</div><span>${v.left} cards left</span><span class="sl">${pl(v.storms,"Storm")} left</span></div><div class="i"><h2>${esc(h)}</h2>${v.fin?`<p class="nt fw">${esc(v.fin.why)}</p><div class="rank">${v.P.map((x,i)=>[x,i]).sort((a,b)=>a[0].out-b[0].out||b[0].pts-a[0].pts).map(([x])=>`<div><span>${esc(x.name)}</span><span>${x.out?"Out":pl(x.pts,"gem")}</span></div>`).join("")}</div>`:`<p class="nt" aria-live="polite">${esc(off||v.note)}</p>${on?`<div class="gr">${GEM}<b>${v.pot}</b><span>at risk</span></div>${v.danger?"":`<div class="rk"><span>Storm chance ${v.risk}%</span><i><u style="width:${Math.min(100,v.risk*2.5)}%"></u></i></div>`}`:`<p>Cards drawn: <b>${v.drawn}</b></p>`}`}</div></div>
+  <div class="act">${act}</div><div class="tip${emoOn?" fc":""}">${emoOn?faces():tip}</div>
   <div class="me"><div class="x">${who(v.me)}<span class="nm">${esc(m.name)}</span>${lives(m.light)}<span><b>${m.pts}</b> of ${v.goal} safe</span></div>${bar(m,v.me,v.goal,on?keep:0)}</div>
-  <div class="hand${v.hand.length>5?" many":""}">${v.hand.map((x,i)=>`<button data-a="sel" data-i="${i}" id="h${i}" class="${i===sel?"sel":""}${on&&!x.ok&&C[x.k].t==="Action"?" dim":""}" style="background:${C[x.k].c}" aria-pressed="${i===sel}" aria-label="${C[x.k].n}: ${C[x.k].d}"><svg viewBox="0 0 200 190" aria-hidden="true">${ART[x.k]}</svg><span>${C[x.k].n}</span></button>`).join("")||"<p>No cards in your hand</p>"}</div></div>`;
-  const e=f&&$(f);if(e&&!e.disabled)e.focus({preventScroll:true});bars(v);play(v.ev,v.P,v);if(on&&!wasOn&&mode!=="local"&&!["start","win"].includes(v.ev.t))setTimeout(()=>snd("turn"),500);wasOn=on;
+  <div class="hand${v.hand.length>5?" many":""}">${v.hand.map((x,i)=>`<button data-a="sel" data-i="${i}" id="h${i}" class="${i===sel?"sel":""}${on&&!x.ok&&C[x.k].t==="Action"?" dim":""}" style="background:${C[x.k].c}" aria-pressed="${i===sel}" aria-label="${C[x.k].n}: ${C[x.k].d}"><svg viewBox="0 0 200 190" aria-hidden="true">${ART[x.k]}</svg><span>${C[x.k].n}</span></button>`).join("")||`<p>${m.out?"You can still watch and send reactions.":"No cards in your hand"}</p>`}</div></div>`;
+  const e=f&&$(f);if(e&&!e.disabled)e.focus({preventScroll:true});bars(v);play(v.ev,v.P,v);if(!v.fin&&on&&!wasOn)emoOn=false;if(on&&!wasOn&&mode!=="local"&&!["start","win"].includes(v.ev.t))setTimeout(()=>snd("turn"),500);wasOn=on;
 }
 const why=(v,k)=>v.danger?"Not during a Storm.":v.plays>=PLAYS?"You already played 2 cards.":k==="oil"?"Your lives are full.":k==="raft"?"You need 2 gems at risk.":k==="seagull"?"Rivals have no cards.":"";
 /* ---------- Moves ---------- */
 function refresh(){if(mode==="local"){V=viewOf(G,G.turn);draw()}else if(mode==="solo"||mode==="host"){V=viewOf(G,0);draw();if(mode==="host")net.push?.();robots()}}
 function move(m){sel=-1;if(mode==="guest"){net.do(m);return draw()}const was=G.turn;act(G,mode==="local"?G.turn:0,m);if(mode==="local"&&G.turn!==was&&!G.fin)cover();else refresh()}
-function think(G,p){const j=G.P[p],know=j.peek[0];if(G.danger)return{a:j.hand.includes("lantern")?"shield":"hit"};const need=goal(G.P.length)-j.pts,lim=Math.max(1,Math.min(j.light>1?5:4,need));
+function think(G,p){const j=G.P[p],know=j.peek[0];if(G.danger)return{a:j.hand.includes("lantern")?"shield":"hit"};const need=goal(G.P.length)-j.pts,lim=Math.max(1,Math.min(j.light>1?5:3,need));
   const i=j.hand.findIndex(k=>canPlay(G,p,k)&&(k==="compass"?know==="storm":k==="raft"?G.pot>=4:k==="spyglass"?G.pot>=2:true));if(i>=0){const k=j.hand[i],R=rivals(G,p,k).sort((a,b)=>G.P[b].pts-G.P[a].pts);return{a:"play",i,k,to:R[0]}}return G.drawn>=G.min&&(G.pot>=lim||know==="storm")?{a:"save"}:{a:"draw"}}
 let botT=0;function robots(){clearTimeout(botT);if(!G||G.fin)return;const s=net?.seats?.[G.turn],bot=mode==="solo"?G.turn!==0:mode==="host"&&G.turn>0&&Date.now()-(s?.last||0)>25000;if(!bot)return;
   botT=setTimeout(()=>{if(!G||G.fin)return;act(G,G.turn,think(G,G.turn));refresh()},G.ev.t==="start"?3000:G.ev.t==="draw"?1100:1700)}
-let emoAt=0;function emote(p,e){if(!REACT.includes(e)||!V||!V.P[p])return;if(mode==="host")net.tell({t:"emo",p,e});snd("tap");const d=document.createElement("div");d.className="emo";d.innerHTML=`<span>${e}</span>${who(p)}`;fx2.replaceChildren(d);setTimeout(()=>d.remove(),1700)}
+const shown=new Set();let lane=0;
+function emote(o){if(!o||typeof o.id!=="string"||!REACT.includes(o.e)||!V||!V.P[o.p]||shown.has(o.id))return;shown.add(o.id);if(shown.size>200)shown.delete(shown.values().next().value);snd("tap");
+  const d=document.createElement("div");d.className="emo";d.style.left=[50,24,76][lane++%3]+"%";d.innerHTML=`<span>${o.e}</span>${who(o.p)}<b>${esc(V.P[o.p].name)}</b>`;fx2.append(d);while(fx2.children.length>6)fx2.firstChild.remove();setTimeout(()=>d.remove(),2600)}
 const fresh=n=>{wipe();seen=-1;G=newGame(n)};
 app.onclick=e=>{const b=e.target.closest("button[data-a]");if(!b||b.disabled)return;const a=b.dataset.a,er=t=>{const x=app.querySelector(".er");if(x)x.textContent=t};if(a!=="sound"&&a!=="emo")snd("tap");setName();
   const named=()=>{if(me)return true;er("Enter your name first.");$("nm")?.focus();return false};
@@ -362,8 +369,9 @@ app.onclick=e=>{const b=e.target.closest("button[data-a]");if(!b||b.disabled)ret
   case"ready":return refresh();case"start":fresh(net.seats.map(s=>s.name));return refresh();case"again":{const n=G.P.map(p=>p.name);fresh(n);return mode==="local"?cover():refresh()}
   case"leave":if(V?.fin||Date.now()-sure<4000){if(mode==="host"||mode==="guest")store(null);return home()}sure=Date.now();b.textContent="Leave?";b.classList.add("sure");setTimeout(()=>{if(b.isConnected){b.textContent="✕";b.classList.remove("sure")}},4000);return;
   case"share":return navigator.share({title:"Lighthouse Storm",text:"Join my room: "+net.code,url:location.href.split("#")[0]+"#"+net.code}).catch(()=>{});
-  case"emo":if(Date.now()-emoAt<1300)return;emoAt=Date.now();if(mode==="guest")net.say({a:"emo",e:b.dataset.e});else emote(0,b.dataset.e);return;
-  case"sel":{const i=+b.dataset.i;sel=sel===i?-1:i;return draw()}
+  case"face":emoOn=!emoOn;return draw();
+  case"emo":{const o={id:rnd(6),p:V.me,e:b.dataset.e};if(mode==="guest"){emote(o);net.emo(o)}else if(mode==="host")net.relay(o);else emote(o);return}
+  case"sel":{const i=+b.dataset.i;sel=sel===i?-1:i;emoOn=false;return draw()}
   case"play":{const x=V.hand[sel],m={a:"play",i:sel,k:x.k};if(x.k!=="seagull"&&x.k!=="wave")return move(m);if(x.to.length===1)return move({...m,to:x.to[0]});
     $("tb").innerHTML=x.to.map(t=>`<button class="big" data-t="${t}">${esc(V.P[t].name)}</button>`).join("")+'<button class="s">Cancel</button>';$("tb").onclick=q=>{const z=q.target.closest("button");if(!z)return;$("tg").close();if(z.dataset.t)move({...m,to:+z.dataset.t})};return $("tg").showModal()}
   case"draw":case"save":case"shield":case"hit":return move({a})}
@@ -371,13 +379,13 @@ app.onclick=e=>{const b=e.target.closest("button[data-a]");if(!b||b.disabled)ret
 /* ---------- Help, one page at a time ---------- */
 const rows=a=>`<div class="cl">${a.map(k=>`${card(k)}<span><b>${C[k].n}.</b> ${C[k].d}</span>`).join("")}</div>`;
 const HELP=[["Watch: 44 seconds",""],
-["The goal",`<div class="fig">${card("shell")}${card("pearl")}${card("anchor")}</div><p>Collect gems. The first to reach the goal starts the last round, and then <b>the most gems wins</b>.</p><p>2 players: 20 gems<br>3 players: 18 gems<br>4 players: 15 gems</p>`],
+["The goal",`<div class="fig">${card("shell")}${card("pearl")}${card("anchor")}</div><p>Collect gems. The first to reach the goal starts the last round, and then <b>the most gems wins</b>. You also win if all your rivals run out of lives.</p><p>2 players: 20 gems<br>3 players: 18 gems<br>4 players: 15 gems</p>`],
 ["Your turn",`<ol><li><b>Draw a card.</b> Gems you draw are <b>at risk</b>.</li><li><b>Choose:</b> draw again for more gems, or press <b>Keep</b> to make them <b>safe</b>. Keeping ends your turn.</li><li>Play up to 2 action cards whenever you like in your turn.</li><li><b>Bonus:</b> draw 4 cards before you keep for +2 gems, or 6 cards for +4.</li></ol>`],
-["Storms",`<div class="fig">${card("storm")}${card("lantern")}</div><p>A Storm ends your turn. You lose <b>1 life</b> and <b>all your gems at risk</b>. Safe gems stay safe.</p><p>A <b>Lantern</b> blocks one Storm.</p><p>Out of lives? You stay in the game with 2 new lives, but lose up to 3 safe gems.</p>`],
+["Storms",`<div class="fig">${card("storm")}${card("lantern")}</div><p>A Storm ends your turn. You lose <b>1 life</b> and <b>all your gems at risk</b>. Safe gems stay safe.</p><p>A <b>Lantern</b> blocks one Storm.</p><p>You have 3 lives. <b>Lose all 3 and you're out of the game.</b></p>`],
 ["Action cards",rows(["spyglass","compass","seagull","wave","oil","raft"])],
-["The deck",(()=>{const D=[2,3,4].map(deckOf),R=(n,f)=>`<tr><td>${n}</td>${D.map(d=>`<td>${f(d)}</td>`).join("")}</tr>`;return`<div class="dw"><table class="dt"><tr><th>Players</th><th>2</th><th>3</th><th>4</th></tr>${["storm","shell","pearl","anchor","lantern"].map(k=>R(C[k].n,d=>d.q[k])).join("")}${R("Action cards",d=>d.act)}${R("Cards at the start",d=>d.all)}</table><p>Everyone also starts with 1 Lantern and 2 action cards. Storms go back into the deck, so the danger grows.</p></div>`})()],
+["The deck",(()=>{const D=[2,3,4].map(deckOf),R=(n,f)=>`<tr><td>${n}</td>${D.map(d=>`<td>${f(d)}</td>`).join("")}</tr>`;return`<div class="dw"><table class="dt"><tr><th>Players</th><th>2</th><th>3</th><th>4</th></tr>${["storm","shell","pearl","anchor","lantern"].map(k=>R(C[k].n,d=>d.q[k])).join("")}${R("Action cards",d=>d.act)}${R("Cards at the start",d=>d.all)}</table><p>Everyone also starts with 1 Lantern and 2 action cards. The deck is shuffled once. Drawn cards don't come back, so count the Storms!</p></div>`})()],
 ["Good to know",`<ol><li>Rivals can't see what you draw. Only Storms are shown to everyone.</li><li>When a Storm hits, the next player picks up half of the lost gems.</li><li>If you're alone in last place, you get a free action card each turn.</li><li>You can hold 6 cards.</li></ol>`]];
-let hp=0;function help(i){hp=i;const d=$("dl");$("dt").textContent=HELP[i][0];if(i)$("pg").innerHTML=HELP[i][1];else{$("pg").innerHTML=`<video id="vi" controls playsinline preload="none" poster="how-to-play.jpg?v=5" width="720" height="1280" aria-label="How to play, a short narrated video with captions"><source src="how-to-play.mp4?v=5" type="video/mp4"></video>`;$("vi").querySelector("source").onerror=()=>hp===0&&d.open&&help(1)}
+let hp=0;function help(i){hp=i;const d=$("dl");$("dt").textContent=HELP[i][0];if(i)$("pg").innerHTML=HELP[i][1];else{$("pg").innerHTML=`<video id="vi" controls playsinline preload="none" poster="how-to-play.jpg?v=6" width="720" height="1280" aria-label="How to play, a short narrated video with captions"><source src="how-to-play.mp4?v=6" type="video/mp4"></video>`;$("vi").querySelector("source").onerror=()=>hp===0&&d.open&&help(1)}
   $("pn").textContent=`${i+1} of ${HELP.length}`;$("pb").disabled=!i;$("px").textContent=i===HELP.length-1?"Done":i?"Next":"Read the rules";if(!d.open)d.showModal()}
 $("pb").onclick=()=>help(hp-1);$("px").onclick=()=>hp===HELP.length-1?$("dl").close():help(hp+1);$("ce").onclick=()=>$("dl").close();$("dl").onclose=()=>{$("vi")?.pause();$("pg").innerHTML=""};
 if("serviceWorker"in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});

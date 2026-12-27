@@ -10,7 +10,7 @@ To install it, open the site and choose **Add to Home Screen**.
 
 ## Update
 
-Edit the files and commit to the `main` branch. GitHub Pages publishes the change at the same address. If you change the messages sent between phones, also change `lighthouse-storm/v5/` in `index.html`, so old and new versions don't mix.
+Edit the files and commit to the `main` branch. GitHub Pages publishes the change at the same address. If you change the messages sent between phones, also change `lighthouse-storm/v6/` in `index.html`, so old and new versions don't mix.
 
 ## Files
 
