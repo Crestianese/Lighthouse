@@ -1,0 +1,114 @@
+{
+ "voz": "af_heart",
+ "velocidad": 1.08,
+ "volumen_voz": 1.15,
+ "volumen_musica": 0.45,
+ "volumen_efectos": 0.5,
+ "escenas": [
+  {
+   "id": "duelo",
+   "titulo": "Lighthouse Storm",
+   "voz": [
+    "Welcome to Lighthouse Storm!",
+    "Collect gems, and beat your rivals!"
+   ]
+  },
+  {
+   "id": "sacar",
+   "titulo": "1. Draw a card",
+   "voz": [
+    "On your turn, draw a card.",
+    "The gems you draw are at risk, until you stop."
+   ]
+  },
+  {
+   "id": "guardar",
+   "titulo": "2. Keep them, or draw again?",
+   "voz": [
+    "Press keep, and your gems are safe.",
+    "Or draw again, to get even more!"
+   ]
+  },
+  {
+   "id": "tormenta",
+   "titulo": "Watch out for Storms!",
+   "voz": [
+    "But if you draw a storm,",
+    "you lose a life, and every gem at risk.",
+    "Lose all {vidas} lives, and you're out!"
+   ]
+  },
+  {
+   "id": "farol",
+   "titulo": "A Lantern blocks a Storm",
+   "voz": [
+    "A lantern blocks one storm.",
+    "Everybody starts with one."
+   ]
+  },
+  {
+   "id": "acciones",
+   "titulo": "Action cards help you",
+   "voz": [
+    "Action cards help you. Look at the next cards, skip a card,",
+    "steal from a rival, or make them draw more."
+   ]
+  },
+  {
+   "id": "balsa",
+   "titulo": "The Raft",
+   "voz": [
+    "The raft makes half of your gems safe,",
+    "and you can keep going!"
+   ]
+  },
+  {
+   "id": "ancla",
+   "titulo": "Anchor: skip your draw",
+   "voz": [
+    "The anchor ends your turn without drawing,",
+    "and it keeps your gems safe."
+   ]
+  },
+  {
+   "id": "bloqueo",
+   "titulo": "Block a rival's card",
+   "voz": [
+    "Did a rival play a card? Block it!",
+    "But hurry. You have {bloqueo} seconds."
+   ]
+  },
+  {
+   "id": "secreto",
+   "titulo": "Your cards are secret",
+   "voz": [
+    "Your rivals can't see what you draw.",
+    "So keep a straight face!"
+   ]
+  },
+  {
+   "id": "tiempo",
+   "titulo": "{jugada} seconds for each move",
+   "voz": [
+    "You have {jugada} seconds for each move.",
+    "If time runs out, the game plays for you!"
+   ]
+  },
+  {
+   "id": "victoria",
+   "titulo": "Most gems wins",
+   "voz": [
+    "The first to reach the goal starts the last round.",
+    "Then, the most gems wins!"
+   ]
+  },
+  {
+   "id": "final",
+   "titulo": "Find a room, or make your own",
+   "voz": [
+    "Find an open room, or make your own.",
+    "Let's play!"
+   ]
+  }
+ ]
+}

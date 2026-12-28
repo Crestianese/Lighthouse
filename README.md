@@ -10,12 +10,18 @@ To install it, open the site and choose **Add to Home Screen**.
 
 ## Update
 
-Edit the files, raise the number in `version.txt` and in `const VERSION` in `index.html` and in the first line of `sw.js`, and commit to the `main` branch. Open games then update by themselves. GitHub Pages publishes the change at the same address. If you change the messages sent between phones, also change `lighthouse-storm/v10/` in `index.html`, so old and new versions don't mix.
+1. Edit `index.html`.
+2. Run `python3 video/datos.py --check`. It says if the video no longer matches the rules.
+3. If it doesn't, edit `video/guion.json` (what the narrator says) and run `video/hacer.sh`.
+4. Run `python3 video/version.py`, then commit to the `main` branch. Open games update by themselves.
+
+If you change the messages sent between phones, also change `lighthouse-storm/v10/` in `index.html`, so old and new versions don't mix.
 
 ## Files
 
 - `index.html`: the whole game, with rules, art, sound and screens
 - `how-to-play.mp4`, `how-to-play.jpg`: the short tutorial. The narrator is a synthetic voice made with [Kokoro](https://github.com/thewh1teagle/kokoro-onnx); the music and sound effects are original
+- `video/`: everything that makes the video, and the check that compares it with the rules
 - `manifest.webmanifest`, `sw.js`, `icon-*.png`: installing and offline use
 
 ## How phones connect

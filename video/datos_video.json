@@ -1,0 +1,42 @@
+{
+ "meta": [
+  30,
+  25,
+  20
+ ],
+ "vidas": 3,
+ "mazo": [
+  60,
+  82,
+  81
+ ],
+ "tormentas": [
+  8,
+  11,
+  11
+ ],
+ "riesgo": 13,
+ "mano_inicial": 3,
+ "limite_mano": 99,
+ "acciones_por_turno": 2,
+ "premio": [
+  2,
+  4
+ ],
+ "jugada": 30,
+ "bloqueo": 12,
+ "cartas": {
+  "storm": "Storm: You lose 1 life and your gems at risk.",
+  "shell": "1 Gem: Adds 1 gem.",
+  "pearl": "2 Gems: Adds 2 gems.",
+  "anchor": "3 Gems: Adds 3 gems.",
+  "lantern": "Lantern: Keep it. It blocks one Storm.",
+  "spyglass": "Spyglass: See the next 2 cards in secret.",
+  "compass": "Compass: Send the next card to the bottom of the deck.",
+  "seagull": "Seagull: Steal a random card from a rival.",
+  "wave": "Wave: A rival must draw 1 extra card on their next turn.",
+  "stop": "Anchor: End your turn now without drawing. Gems at risk become safe.",
+  "block": "Block: Cancel an action card right after a rival plays it.",
+  "raft": "Raft: Make half of your gems at risk safe, and keep playing."
+ }
+}
