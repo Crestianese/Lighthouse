@@ -1,0 +1,1 @@
+const A=require('aedes')(),W=require('ws');Promise.all([0,1].map(()=>new Promise(r=>{const s=new W.Server({host:'127.0.0.1',port:0,handleProtocols:()=>'mqtt'},()=>r(s.address().port));s.on('connection',w=>A.handle(W.createWebSocketStream(w)))}))).then(p=>console.log(p.join(' ')));

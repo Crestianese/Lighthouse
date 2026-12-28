@@ -104,9 +104,9 @@
   },
   {
    "id": "final",
-   "titulo": "Find a room, or make your own",
+   "titulo": "Play with 2 to {maximo} players",
    "voz": [
-    "Find an open room, or make your own.",
+    "Play with up to {maximo} players. Find a room, or make your own!",
     "Let's play!"
    ]
   }
