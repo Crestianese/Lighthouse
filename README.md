@@ -10,7 +10,7 @@ To install it, open the site and choose **Add to Home Screen**.
 
 ## Update
 
-Edit the files, raise the number in `version.txt` and in `const VERSION` in `index.html` and in the first line of `sw.js`, and commit to the `main` branch. Open games then update by themselves. GitHub Pages publishes the change at the same address. If you change the messages sent between phones, also change `lighthouse-storm/v7/` in `index.html`, so old and new versions don't mix.
+Edit the files, raise the number in `version.txt` and in `const VERSION` in `index.html` and in the first line of `sw.js`, and commit to the `main` branch. Open games then update by themselves. GitHub Pages publishes the change at the same address. If you change the messages sent between phones, also change `lighthouse-storm/v8/` in `index.html`, so old and new versions don't mix.
 
 ## Files
 

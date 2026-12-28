@@ -31,10 +31,11 @@ input{width:100%;background:var(--n2);border:2px solid var(--n3);color:var(--f);
 @media(max-height:480px) and (orientation:landscape){#app{max-width:none}.gm{max-width:980px;margin:auto;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto auto;grid-template-areas:"top me" "op tip" "tab hand" "tab hand" "tab act"}.hand{min-height:0;align-items:center}.hand button{height:min(100%,120px)}.st{max-width:620px;margin:auto}.st.wide{display:grid;grid-template-columns:1fr 1fr;align-content:center;align-items:center}.st.wide>.fu{grid-column:1/-1}.st.wide .crew{height:62px}.st.wide h1{font-size:26px}.st.wide{gap:6px 10px}.st.wide .er:empty{display:none}.st.wide button{min-height:44px}}
 .col,.ins,.dw{display:flex;flex-direction:column;gap:inherit;min-height:0}.dw{gap:12px}
 @media(max-height:640px){.i p{font-size:13px;line-height:1.18}.i{gap:2px}.i h2{font-size:19px}.gr b{font-size:23px}.gr svg{width:20px}.fw{display:none}.rank{font-size:14px;gap:1px}.cl{grid-template-columns:36px 1fr;font-size:13.5px;gap:5px 10px}.cl svg{width:32px}.cl{gap:4px 10px!important}}
-@media(max-height:480px) and (orientation:landscape){.st.lr{display:grid;grid-template-columns:1fr 1fr;max-width:780px;align-content:center;gap:10px 22px}.st.lr .col{gap:7px}.st.lr .fu{grid-column:1/-1}.st.lr .col .fu{grid-column:auto}.ins{display:grid;grid-template-columns:1fr 1fr}.dw{display:grid;grid-template-columns:1.4fr 1fr;align-items:center}.dt{font-size:12.5px}.dt td,.dt th{padding:1px 4px}.dw p{font-size:12.5px!important;line-height:1.2}.dt{line-height:1.15}#dl{gap:6px}.hd button,.nav button{min-height:44px}.li li,.li button{min-height:44px}.li{gap:5px}.lr .code{font-size:42px}}
+@media(max-height:480px) and (orientation:landscape){.st.lr{display:grid;grid-template-columns:1fr 1fr;max-width:780px;align-content:center;gap:10px 22px}.st.lr .col{gap:7px}.st.lr .fu{grid-column:1/-1}.st.lr .col .fu{grid-column:auto}.ins{display:grid;grid-template-columns:1fr 1fr}.dw{display:grid;grid-template-columns:1.4fr 1fr;align-items:center}.dt{font-size:12px;line-height:1.02!important}.dt td,.dt th{padding:.5px 4px!important}.dw p{font-size:12.5px!important;line-height:1.2}.dt{line-height:1.15}#dl{gap:6px}.hd button,.nav button{min-height:44px}.li li,.li button{min-height:44px}.li{gap:5px}.lr .code{font-size:42px}}
 dialog{background:var(--n2);color:var(--f);border:2px solid var(--n3);border-radius:18px;width:calc(100% - 20px);max-width:480px;padding:14px;overflow:hidden}dialog::backdrop{background:#000b}#dl{height:min(94dvh,680px);max-height:none}#dl[open]{display:flex;flex-direction:column;gap:10px}#pg{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:clamp(7px,1.7vh,15px);overflow:hidden}#pg video{height:100%;min-height:0;max-width:100%;margin:auto;border-radius:12px;background:var(--n)}.nav{display:flex;gap:9px;align-items:center}.nav button{flex:1}.nav span{color:var(--m);font-size:14px;white-space:nowrap}.hd{display:flex;justify-content:space-between;align-items:center}.hd button{width:44px;min-height:44px;padding:0}
 .cl{display:grid;grid-template-columns:44px 1fr;gap:6px 11px;align-items:center;font-size:14px;line-height:1.2}.cl svg{width:44px;border-radius:7px}.cl b{color:var(--y)}#pg li,#pg p{font-size:clamp(14px,4vw,17px)}#pg ol{padding-left:22px;display:grid;gap:clamp(5px,1.3vh,12px)}#pg .fig{display:flex;justify-content:center;gap:12px;flex:0 1 150px;min-height:0}#pg .fig>svg{height:100%;max-height:150px;width:auto}
 @media(max-height:480px){.cl{grid-template-columns:34px 1fr 34px 1fr;font-size:12.5px;gap:4px 9px}.cl svg{width:34px}#dl{max-width:680px}#pg .fig{display:none}}
+.wall{position:absolute;left:50%;margin-left:-38px;animation:boom .35s .1s both}.wt{display:block;height:6px;border-radius:4px;background:var(--n3);overflow:hidden;margin-top:4px}.wt i{display:block;height:100%;background:var(--y);animation:wt 6s linear both}@keyframes wt{to{width:0}}
 .dk{position:absolute;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom));text-align:center;font-weight:700;font-size:clamp(17px,5vw,22px);color:#fff;-webkit-text-stroke:6px #0d1f33;paint-order:stroke fill;animation:band .3s 1s both}.vs{animation-delay:2.7s!important}.dt{width:100%;border-collapse:collapse;font-size:clamp(13px,3.9vw,16px)}.dt td,.dt th{padding:clamp(2px,.75vh,6px) 4px;text-align:right;border-bottom:1px solid var(--n3)}.dt td:first-child,.dt th:first-child{text-align:left}.dt tr:last-child{color:var(--y);font-weight:700}
 .op .out{opacity:.45}.tc{line-height:1.25}.tc .sl{color:#ffb09c;font-weight:700}.tip.fc{gap:7px;padding:4px 6px}.tip.fc button{flex:1;min-width:0;font-size:32px;line-height:1;padding:0;background:var(--n2);border-color:var(--n3)}.emo b{font-size:20px;color:#fff;-webkit-text-stroke:5px var(--n);paint-order:stroke fill;white-space:nowrap}
 .emo{--e:min(38vw,24vh,210px);position:absolute;left:50%;top:14%;display:grid;justify-items:center;width:var(--e);margin-left:calc(var(--e)/-2);animation:emo 2.6s both}.emo span{font-size:var(--e);line-height:1.12}.emo svg{width:54px;margin-top:-10px}@keyframes emo{0%{transform:scale(0)}15%{transform:scale(1.15)}25%,75%{transform:none;opacity:1}to{transform:translateY(-40px);opacity:0}}
@@ -54,7 +55,7 @@ dialog{background:var(--n2);color:var(--f);border:2px solid var(--n3);border-rad
 <script>
 "use strict";
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";"),clean=s=>String(s??"").replace(/\s+/g," ").trim().slice(0,14);
-const app=$("app");const VERSION=8;let G=null,V=null,mode="",seen=-1,me="",off="";try{me=localStorage.getItem("ls-name")||""}catch{}
+const app=$("app");const VERSION=9;let G=null,V=null,mode="",seen=-1,me="",off="";try{me=localStorage.getItem("ls-name")||""}catch{}
 const gem=(x,y,s,c,l,k)=>`<g transform="translate(${x} ${y}) scale(${s/20})"><path d="M-12-17h24l10 12L0 19-22-5z" fill="${c}"/><path d="M-12-17l5 12h14l5-12z" fill="${l}"/><path d="M-22-5h15L0 19zM22-5H7L0 19z" fill="${k}"/><path d="M-9-14h8" stroke="#fff" stroke-width="2.500" stroke-linecap="round"/></g>`;
 const C={
 storm:{n:"Storm",t:"Danger",c:"#4b3f72",d:"You lose 1 life and your gems at risk."},
@@ -66,6 +67,7 @@ spyglass:{n:"Spyglass",t:"Action",c:"#2b5d8a",d:"See the next 2 cards in secret.
 compass:{n:"Compass",t:"Action",c:"#8c4a2f",d:"Send the next card to the bottom of the deck."},
 seagull:{n:"Seagull",t:"Action",c:"#4d6b7a",d:"Steal a random card from a rival."},
 wave:{n:"Wave",t:"Action",c:"#17697a",d:"A rival must draw 1 extra card on their next turn."},
+block:{n:"Block",t:"Shield",c:"#5a4632",d:"Cancel an action card right after a rival plays it."},
 raft:{n:"Raft",t:"Action",c:"#2c5a4a",d:"Make half of your gems at risk safe, and keep playing."}};
 const RAFT='<circle cx="100" cy="80" r="66" fill="#3f8069"/><circle cx="146" cy="44" r="15" fill="#ffc93c"/><path d="M97 26h7v92h-7z" fill="#7a4a24"/><path d="M106 32c30 10 42 34 44 66h-44z" fill="#e4f4f1"/><path d="M106 60c18 0 32 4 40 12l3 13c-12-6-26-8-43-8z" fill="#ff7a59"/><path d="M95 40 62 98h33z" fill="#cfe6e0"/><path d="M104 24l16 6-16 7z" fill="#ffc93c"/><g fill="#b9773a" stroke="#7a4a24" stroke-width="3"><rect x="38" y="116" width="126" height="13" rx="6.500"/><rect x="32" y="128" width="138" height="14" rx="7"/></g><path d="M66 114v30M136 114v30" stroke="#f0d9a8" stroke-width="5"/><rect x="52" y="96" width="28" height="21" rx="3" fill="#8a6410"/><path d="M52 105h28" stroke="#ffc93c" stroke-width="4"/>'+'<path d="M0 142q12-10 25 0t25 0 25 0 25 0 25 0 25 0 25 0 25 0V190H0z" fill="#0d1f33" opacity=".55"/>';
 const mar='<path d="M0 142q12-10 25 0t25 0 25 0 25 0 25 0 25 0 25 0 25 0V190H0z" fill="#0d1f33" opacity=".55"/>';
@@ -88,20 +90,21 @@ const card=k=>marco(C[k].c,`<svg x="9" y="16" width="182" height="180" viewBox="
 
 ART.shell='<circle cx="100" cy="86" r="66" fill="#2a8f9c"/>'+gem(100,90,46,"#4fc3c7","#a5efec","#258594");
 ART.pearl='<circle cx="100" cy="86" r="66" fill="#c2557a"/>'+gem(70,76,32,"#ff8fb0","#ffd0de","#d65f86")+gem(130,104,32,"#ff8fb0","#ffd0de","#d65f86");
+ART.block='<circle cx="100" cy="86" r="66" fill="#7d6448"/><path d="M12 150C30 96 52 74 84 70c-14 14-14 28-4 40l-8 40z" fill="#4fc3c7"/><path d="M84 70c-14 14-14 28-4 40 6-14 16-20 26-22-4-12-12-18-22-18z" fill="#e4f4f1"/><path d="M92 150l8-104h64l10 104z" fill="#a9b7bf"/><path d="M98 72h68M95 98h74M93 124h79M130 46v26M112 72v26M150 72v26M132 98v26M112 124v26M154 124v26" fill="none" stroke="#4a5760" stroke-width="4"/><path d="M96 34h72v14H96z" fill="#ffc93c"/><circle cx="82" cy="58" r="5" fill="#e4f4f1"/><circle cx="70" cy="48" r="4" fill="#e4f4f1"/>'+mar;
 ART.anchor='<circle cx="100" cy="86" r="66" fill="#b5871d"/>'+gem(100,54,28,"#ffc93c","#ffeaa6","#d99a12")+gem(65,112,28,"#ffc93c","#ffeaa6","#d99a12")+gem(135,112,28,"#ffc93c","#ffeaa6","#d99a12");
 
 const gm=n=>`${n} gem${n===1?"":"s"}`;
 /* ---------- Rules ---------- */
 const HAND=6,PLAYS=2,bold=n=>n>=6?4:n>=4?2:0,goal=n=>n===2?20:n===3?18:15;
-const DECK=n=>n===2?{storm:8,shell:12,pearl:10,anchor:6,lantern:4,spyglass:6,compass:5,seagull:4,wave:4,raft:5}
-  :{storm:11,shell:18,pearl:15,anchor:9,lantern:n+3,spyglass:6,compass:5,seagull:6,wave:6,raft:6};
+const DECK=(n,b=true)=>n===2?{storm:8,shell:12,pearl:10,anchor:6,lantern:4,block:b?4:0,spyglass:b?5:6,compass:b?3:5,seagull:4,wave:4,raft:b?4:5}
+  :{storm:11,shell:18,pearl:15,anchor:9,lantern:n+3,block:b?6:0,spyglass:b?4:6,compass:b?3:5,seagull:6,wave:6,raft:b?4:6};
 let EV=Date.now()%1e9;const event=(G,t,o)=>G.ev={id:++EV,t,...o};
 const mix=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-function newGame(names){
-  const n=names.length,q=DECK(n),d=[];for(const k in q)for(let i=0;i<q[k];i++)d.push(k);mix(d);
+function newGame(names,b=true){
+  const n=names.length,q=DECK(n,b),d=[];for(const k in q)for(let i=0;i<q[k];i++)d.push(k);mix(d);
   const P=names.map(name=>({name,light:3,pts:0,hand:["lantern"],out:false,extra:0,peek:[],note:""}));
   for(const p of P)while(p.hand.length<3){const i=d.findIndex(k=>C[k].t==="Action");p.hand.push(d.splice(i,1)[0])}
-  const G={d,P,turn:0,start:0,final:false,gift:0,kept:0,pot:0,min:1,drawn:0,plays:0,danger:false,last:null,hid:-1,n:0,fin:null,pub:""};
+  const G={d,P,turn:0,start:0,final:false,gift:0,kept:0,pot:0,min:1,drawn:0,plays:0,danger:false,last:null,hid:-1,n:0,fin:null,pend:null,pub:""};
   G.turn=G.start=Math.floor(Math.random()*n);say(G,-1,"",`${P[G.turn].name} goes first. The deck has ${G.d.length} cards, and ${q.storm} are Storms.`);event(G,"start");return G;
 }
 const alive=G=>G.P.map((_,i)=>i).filter(i=>!G.P[i].out);
@@ -114,9 +117,13 @@ function next(G){G.P[G.turn].peek=[];const gift=G.gift;G.gift=0;let round=false;
 function bank(G){const j=G.P[G.turn],b=G.pot+(G.pot?bold(G.drawn):0);j.pts+=b;G.pot=0;return b}
 function end(G,w,why){G.fin={w,why};G.danger=false;event(G,"win",{w})}
 const rivals=(G,p,k)=>alive(G).filter(i=>i!==p&&(k!=="seagull"||G.P[i].hand.length));
-const canPlay=(G,p,k)=>!G.fin&&!G.danger&&G.turn===p&&G.plays<PLAYS&&C[k].t==="Action"&&!(k==="seagull"&&!rivals(G,p,k).length)&&!(k==="compass"&&G.d.length<2)&&!(k==="raft"&&G.pot<2);
+const canPlay=(G,p,k)=>!G.fin&&!G.pend&&!G.danger&&G.turn===p&&G.plays<PLAYS&&C[k].t==="Action"&&!(k==="seagull"&&!rivals(G,p,k).length)&&!(k==="compass"&&G.d.length<2)&&!(k==="raft"&&G.pot<2);
 function act(G,p,m){
-  if(G.fin||p!==G.turn||!m)return;const j=G.P[p],N=j.name;
+  if(G.fin||!m)return;
+  if(G.pend){const q=G.pend;if(m.a==="time"&&p===-1){G.pend=null;return fire(G,q)}if(!q.ask.includes(p))return;
+    if(m.a==="block"){const j=G.P[p],i=j.hand.indexOf("block");if(i<0)return;j.hand.splice(i,1);G.pend=null;G.n++;G.last="block";G.hid=-1;event(G,"block",{p,to:q.p,k:q.k});const c=C[q.k].n;say(G,p,`You blocked the ${c}!`,`${j.name} blocked the ${c}!`);G.P[q.p].note=`${j.name} blocked your ${c}!`}
+    if(m.a==="pass"){q.ask=q.ask.filter(i=>i!==p);if(!q.ask.length){G.pend=null;fire(G,q)}}return}
+  if(p!==G.turn)return;const j=G.P[p],N=j.name;
   if(m.a==="draw"&&!G.danger){
     const k=G.d.shift();G.drawn++;G.n++;G.last=k;G.hid=k==="storm"?-1:p;j.peek.shift();
     event(G,k==="storm"?"storm":"draw",{p});if(k==="storm"){G.danger=true;say(G,p,j.hand.includes("lantern")?"You drew a Storm! Block it with your Lantern?":"You drew a Storm, and you have no Lantern.",`${N} hit a Storm!`);return}
@@ -137,17 +144,24 @@ function act(G,p,m){
   }else if(m.a==="play"){
     const k=j.hand[m.i];if(!k||k!==m.k||!canPlay(G,p,k))return;const need=k==="seagull"||k==="wave",r=G.P[m.to];
     if(need&&!rivals(G,p,k).includes(m.to))return;
-    j.hand.splice(m.i,1);G.plays++;G.n++;event(G,"play",{p,k,to:need?m.to:null});G.last=k;G.hid=-1;
+    j.hand.splice(m.i,1);G.plays++;G.n++;G.last=k;G.hid=-1;const q={id:++EV,p,k,to:need?m.to:null,ask:alive(G).filter(i=>i!==p&&G.P[i].hand.includes("block"))};
+    if(q.ask.length){G.pend=q;event(G,"ask",{p,k,to:q.to});say(G,p,`You play ${C[k].n}. Will anyone block it?`,`${N} plays ${C[k].n}${need?" on "+r.name:""}.`);if(need)r.note=`${N} plays ${C[k].n} on you!`;return}
+    fire(G,q)
+  }
+}
+/* An action card takes effect, unless a rival blocked it */
+function fire(G,{p,k,to}){
+  const j=G.P[p],N=j.name,r=G.P[to];event(G,"play",{p,k,to});G.last=k;G.hid=-1;{
     if(k==="spyglass"){j.peek=G.d.slice(0,2);say(G,p,"You looked ahead.",`${N} used a Spyglass.`)}
     if(k==="compass"){G.d.push(G.d.shift());j.peek.shift();say(G,p,"The next card went to the bottom.",`${N} used a Compass.`)}
     if(k==="raft"){const b=Math.ceil(G.pot/2);j.pts+=b;G.pot-=b;say(G,p,`${gm(b)} safe! You can keep drawing.`,`${N} made ${gm(b)} safe with a Raft.`);reach(G,j)}
     if(k==="wave"){r.extra++;say(G,p,`${r.name} must draw 1 extra card.`,`${N} sent a Wave at ${r.name}.`);r.note=`${N} sent you a Wave! Draw at least ${1+r.extra} cards.`}
-    if(k==="seagull"){const x=r.hand.splice(Math.floor(Math.random()*r.hand.length),1)[0];j.hand.push(x);say(G,p,`You stole a ${C[x].n}.`,`${N} stole a card from ${r.name}.`);r.note=`${N} stole your ${C[x].n}.`}
+    if(k==="seagull"&&r.hand.length){const x=r.hand.splice(Math.floor(Math.random()*r.hand.length),1)[0];j.hand.push(x);say(G,p,`You stole a ${C[x].n}.`,`${N} stole a card from ${r.name}.`);r.note=`${N} stole your ${C[x].n}.`}
   }
 }
 function reach(G,j){if(j.pts>=goal(G.P.length)&&!G.final){G.final=true;G.pub+=" Last round!";G.P.forEach(x=>x.note+=" Last round!")}}
 /* What one player is allowed to see */
-const viewOf=(G,p)=>({me:p,turn:G.turn,pot:p===G.turn||G.fin?G.pot:null,min:G.min,drawn:G.drawn,plays:G.plays,danger:G.danger,n:G.n,ev:G.ev,fin:G.fin,final:G.final,left:G.d.length,storms:G.d.filter(k=>k==="storm").length,risk:p===G.turn&&G.d.length?Math.round(100*G.d.filter(k=>k==="storm").length/G.d.length):0,goal:goal(G.P.length),
+const viewOf=(G,p)=>({me:p,turn:G.turn,pot:p===G.turn||G.fin?G.pot:null,min:G.min,pend:G.pend&&{id:G.pend.id,p:G.pend.p,k:G.pend.k,to:G.pend.to,can:G.pend.ask.includes(p)},drawn:G.drawn,plays:G.plays,danger:G.danger,n:G.n,ev:G.ev,fin:G.fin,final:G.final,left:G.d.length,storms:G.d.filter(k=>k==="storm").length,risk:p===G.turn&&G.d.length?Math.round(100*G.d.filter(k=>k==="storm").length/G.d.length):0,goal:goal(G.P.length),
   last:G.hid>=0&&G.hid!==p?"back":G.last,hand:G.P[p].hand.map(k=>({k,ok:canPlay(G,p,k),to:canPlay(G,p,k)?rivals(G,p,k):[]})),peek:G.P[p].peek,note:G.P[p].note,
   P:G.P.map((x,i)=>({name:x.name,light:x.light,out:x.out,pts:x.pts,cards:x.hand.length-(i===G.turn&&i!==p&&!G.fin?Math.min(G.kept,x.hand.length):0)}))});
 
@@ -163,8 +177,12 @@ const who=(i,c="")=>`<svg class="${c}" viewBox="0 0 120 112" aria-hidden="true">
 /* ---------- Sound: everything is synthesized here ---------- */
 let AC=null,master,bus,quiet=false,tune=null,step=0,nextAt=0;try{quiet=localStorage.getItem("ls-quiet")==="1"}catch{}
 const hz=n=>440*2**((n-69)/12);
-function wake(){
-  if(!AC){const A=window.AudioContext||window.webkitAudioContext;if(!A)return;AC=new A();master=AC.createGain();master.gain.value=quiet?0:.8;const c=AC.createDynamicsCompressor();master.connect(c);c.connect(AC.destination);
+/* iPhones stop the sound when you leave the browser, and the old audio can stay silent for good.
+   So the first touch after coming back starts a new one. Only a finished touch counts on iOS. */
+let stale=false;const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1;
+function wake(e){
+  if(AC&&e&&(AC.state==="closed"||IOS&&(stale||AC.state!=="running"))){const o=AC;AC=null;nextAt=0;o.onstatechange=null;try{o.close()?.catch?.(()=>{})}catch{}}
+  if(!AC){if(!e)return;stale=false;const A=window.AudioContext||window.webkitAudioContext;if(!A)return;AC=new A();{const c=AC;let ran=false;c.onstatechange=()=>{if(c.state==="running")ran=true;else if(ran)stale=true}}master=AC.createGain();master.gain.value=quiet?0:.8;const c=AC.createDynamicsCompressor();master.connect(c);c.connect(AC.destination);
     bus=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate);const d=bus.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
     const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain(),l=AC.createOscillator(),lg=AC.createGain();s.buffer=bus;s.loop=true;f.type="lowpass";f.frequency.value=420;g.gain.value=.035;l.frequency.value=.11;lg.gain.value=.022;l.connect(lg);lg.connect(g.gain);s.connect(f);f.connect(g);g.connect(master);s.start();l.start()}
   if(AC.state!=="running"&&document.visibilityState==="visible")AC.resume().catch(()=>{});
@@ -186,7 +204,7 @@ const snd=k=>{if(!quiet)SND[k]?.()};
 /* A slow, quiet loop under the game */
 setInterval(()=>{if(!AC||quiet||AC.state!=="running"||!mode||!V){nextAt=0;return}if(nextAt<AC.currentTime)nextAt=AC.currentTime+.05;const R=[50,46,53,48],Q=[0,7,12,16,19,16,12,7];
   while(nextAt<AC.currentTime+.5){const r=R[(step>>3)%4],i=step%8,t=nextAt-AC.currentTime;if(i===0)tone(r-12,t,1.6,.09,"sine");if(i%2===0||(step>>3)%2)tone(r+Q[i]+(r===50&&i===3?-1:0),t,.5,.028,"triangle");step++;nextAt+=.29}},200);
-function sound(){quiet=!quiet;try{localStorage.setItem("ls-quiet",quiet?"1":"0")}catch{}wake();if(master)master.gain.value=quiet?0:.8}
+function sound(){quiet=!quiet;try{localStorage.setItem("ls-quiet",quiet?"1":"0")}catch{}wake(true);if(master)master.gain.value=quiet?0:.8}
 /* ---------- Animations ---------- */
 const calm=()=>matchMedia("(prefers-reduced-motion:reduce)").matches,fx=$("fx"),fx2=$("fx2");let fxT=0,lastEv=null,wasOn=false;const seenPts={};
 function show(html,ms,c=""){clearTimeout(fxT);fx.className=c;fx.innerHTML=html;fxT=setTimeout(()=>{fx.innerHTML="";fx.className=""},ms)}
@@ -206,6 +224,8 @@ function play(ev,P,v){
   if(ev.t==="shield"){snd("shield");return show(`<div class="duel solo"><div class="gl">${who(ev.p)}</div><b>Blocked!</b></div>`,1300)}
   if(ev.t==="hit"){snd("hit");shake();return show(`<div class="duel solo">${who(ev.p,"ouch")}<b class="bad">${ev.w?"Out!":"-1 life"}</b></div>`,1400)}
   if(ev.t==="save"){snd(ev.b?"bold":ev.v?"save":"draw");return ev.v?show(`<div class="duel solo">${who(ev.p,"hop")}<b>+${ev.v} ${ev.v===1?"gem":"gems"}${ev.b?" Bonus!":""}</b></div>`,1300):0}
+  if(ev.t==="ask")return snd(v?.pend?.can?"turn":"draw");
+  if(ev.t==="block"){snd("shield");return show(`<div class="duel"><div class="ro2"><div class="a">${who(ev.p,"hop")}<i>${N(ev.p)}</i></div><div class="a">${who(ev.to,"ouch")}<i>${N(ev.to)}</i></div><div class="cd wall">${card("block")}</div></div><b class="pop">${C[k].n} blocked!</b></div>`,1700)}
   if(ev.t==="play"){snd(k);return ev.to==null?show(`<div class="duel solo"><div class="ro2">${who(ev.p,"hop")}<div class="cd">${card(k)}</div></div><b>${TXT[k]}</b></div>`,1300):
     show(`<div class="duel"><div class="ro2"><div class="a">${who(ev.p,"lunge")}<i>${N(ev.p)}</i></div><div class="a">${who(ev.to,"flip ouch late")}<i>${N(ev.to)}</i></div><div class="cd fly">${card(k)}</div></div><b class="pop">${TXT[k]}</b></div>`,1600)}
   if(ev.t==="win"){const mine=mode==="local"||ev.w.includes(me);snd(mine?"win":"lose");show(`<div class="win"><span class="beam"></span><div class="ro2">${ev.w.map(i=>`<div class="a">${who(i,"champ")}<i>${N(i)}</i></div>`).join("")}</div><b>${mine?"Victory!":ev.w.map(N).join(" and ")+(ev.w.length>1?" win!":" wins!")}</b></div>`,mine?4600:3000,"tapme");if(mine)confetti()}
@@ -213,31 +233,31 @@ function play(ev,P,v){
 const bar=(x,i,goal,pot=0)=>`<div class="pb" role="progressbar" aria-label="${esc(x.name)}'s points" aria-valuemin="0" aria-valuemax="${goal}" aria-valuenow="${Math.min(goal,x.pts)}"><i data-bar="${i}" style="width:${Math.min(100,100*x.pts/goal)}%;background:${COL[i]}"></i>${pot?`<u style="width:${Math.min(100-Math.min(100,100*x.pts/goal),100*pot/goal)}%;background-color:${COL[i]}"></u>`:""}</div>`;
 function bars(v){v.P.forEach((x,i)=>{const e=app.querySelector(`[data-bar="${i}"]`),o=seenPts[i]??x.pts,w=p=>Math.min(100,100*p/v.goal)+"%";if(e&&o!==x.pts&&!calm())e.animate([{width:w(o)},{width:w(x.pts)}],{duration:700,easing:"ease-out"});seenPts[i]=x.pts});}
 fx.onclick=()=>{if(fx.className==="tapme"){clearTimeout(fxT);fx.innerHTML="";fx.className=""}};
-addEventListener("pointerdown",wake,true);addEventListener("keydown",wake,true);
-document.addEventListener("visibilitychange",()=>{if(!AC)return;document.visibilityState==="visible"?wake():AC.suspend()});
+for(const t of["touchend","pointerup","click","keydown"])addEventListener(t,wake,true);
+document.addEventListener("visibilitychange",()=>{if(!AC)return;if(document.visibilityState==="visible")wake();else{stale=true;AC.suspend().catch(()=>{})}});
 
 /* ---------- Messages between phones ----------
    Phones talk through public MQTT servers, all at once, so one can fail.
    Everything about a game is encrypted between the host and each player. */
-const BROKERS=window.BROKERS||["wss://broker.emqx.io:8084/mqtt","wss://test.mosquitto.org:8081/mqtt","wss://broker.hivemq.com:8884/mqtt"],PFX="lighthouse-storm/v7/";
+const BROKERS=window.BROKERS||["wss://broker.emqx.io:8084/mqtt","wss://test.mosquitto.org:8081/mqtt","wss://broker.hivemq.com:8884/mqtt"],PFX="lighthouse-storm/v8/";
 const enc=new TextEncoder(),dec=new TextDecoder(),rnd=(n=9)=>[...crypto.getRandomValues(new Uint8Array(n))].map(x=>x.toString(36).padStart(2,"0")).join("");
 const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b))),un64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 function makeBus(onup){
   const subs=new Map(),seen=new Set(),links=[];let dead=false;
   const str=s=>{const b=enc.encode(s);return[b.length>>8,b.length&255,...b]},pkt=(h,body)=>{const l=[];let n=body.length;do{let d=n%128;n=n>>7;if(n)d|=128;l.push(d)}while(n);return new Uint8Array([h,...l,...body])};
-  const link=url=>{const L={up:false};let ws,buf=new Uint8Array(0),wait=1500,ping;links.push(L);
-    L.send=p=>{if(L.up&&ws.readyState===1)ws.send(p)};L.kick=()=>{if(!dead&&(!ws||ws.readyState>1))open()};L.close=()=>{try{ws.close()}catch{}};
+  const link=url=>{const L={up:false};let ws,buf=new Uint8Array(0),wait=1500,ping,heard=0;links.push(L);
+    L.send=p=>{if(L.up&&ws.readyState===1)ws.send(p)};L.kick=()=>{if(!dead&&(!ws||ws.readyState>1))open()};L.again=()=>{if(dead)return;const o=ws;L.up=false;open();try{o?.close()}catch{}};L.close=()=>{try{ws.close()}catch{}};
     const got=(h,b)=>{const t=h>>4;if(t===2){if(b[1]===0){L.up=true;wait=1500;let i=1;for(const s of subs.keys())L.send(pkt(0x82,[0,i++,...str(s),0]));onup?.()}else ws.close()}
       if(t===3){const n=b[0]<<8|b[1],topic=dec.decode(b.subarray(2,2+n));let d;try{d=JSON.parse(dec.decode(b.subarray(2+n+((h&6)?2:0))))}catch{return}if(!d||typeof d!=="object"||typeof d._!=="string"||seen.has(d._))return;seen.add(d._);if(seen.size>800)seen.delete(seen.values().next().value);subs.get(topic)?.(d)}};
     function open(){if(dead)return;let w;try{w=ws=new WebSocket(url,"mqtt")}catch{return}buf=new Uint8Array(0);w.binaryType="arraybuffer";
       w.onopen=()=>w.send(pkt(0x10,[...str("MQTT"),4,2,0,60,...str("ls"+rnd(8))]));
-      w.onmessage=e=>{const a=new Uint8Array(e.data),c=new Uint8Array(buf.length+a.length);c.set(buf);c.set(a,buf.length);buf=c;
+      w.onmessage=e=>{heard=Date.now();const a=new Uint8Array(e.data),c=new Uint8Array(buf.length+a.length);c.set(buf);c.set(a,buf.length);buf=c;
         for(;;){if(buf.length<2)return;let i=1,n=0,m=1,x;do{if(i>=buf.length)return;x=buf[i++];n+=(x&127)*m;m*=128}while(x&128);if(n>65536)return w.close();if(buf.length<i+n)return;const h=buf[0],b=buf.slice(i,i+n);buf=buf.slice(i+n);got(h,b)}};
-      w.onclose=()=>{if(w!==ws)return;L.up=false;clearInterval(ping);if(!dead)setTimeout(L.kick,wait=Math.min(12000,wait*1.6))};clearInterval(ping);ping=setInterval(()=>L.send(new Uint8Array([0xC0,0])),25000)}
+      w.onclose=()=>{if(w!==ws)return;L.up=false;clearInterval(ping);if(!dead)setTimeout(L.kick,wait=Math.min(12000,wait*1.6))};clearInterval(ping);heard=Date.now();ping=setInterval(()=>{if(L.up&&Date.now()-heard>32000)return L.again();L.send(new Uint8Array([0xC0,0]))},10000)}
     open()};
   BROKERS.forEach(link);
   return{up:()=>links.some(l=>l.up),kick:()=>links.forEach(l=>l.kick()),on(t,f){const fresh=!subs.has(PFX+t);subs.set(PFX+t,f);if(fresh)links.forEach(l=>l.send(pkt(0x82,[1,subs.size&255,...str(PFX+t),0])))},
-    pub(t,d){const p=pkt(0x30,[...str(PFX+t),...enc.encode(JSON.stringify({...d,_:rnd(8)}))]);links.forEach(l=>l.send(p))},end(){setTimeout(()=>{dead=true;links.forEach(l=>l.close())},250)}};
+    pub(t,d){const p=pkt(0x30,[...str(PFX+t),...enc.encode(JSON.stringify({...d,_:rnd(8)}))]);links.forEach(l=>l.send(p))},again:()=>links.forEach(l=>l.again()),end(){setTimeout(()=>{dead=true;links.forEach(l=>l.close())},250)}};
 }
 const keys=async()=>{const k=await crypto.subtle.generateKey({name:"ECDH",namedCurve:"P-256"},false,["deriveKey"]);return{k,pub:b64(await crypto.subtle.exportKey("raw",k.publicKey))}};
 const secretWith=async(k,pub)=>crypto.subtle.deriveKey({name:"ECDH",public:await crypto.subtle.importKey("raw",un64(pub),{name:"ECDH",namedCurve:"P-256"},false,[])},k.privateKey,{name:"AES-GCM",length:256},false,["encrypt","decrypt"]);
@@ -245,7 +265,7 @@ const seal=async(a,o)=>{const i=crypto.getRandomValues(new Uint8Array(12));retur
 const unseal=async(a,m)=>JSON.parse(dec.decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:un64(m.i)},a,un64(m.d))));
 const topicOf=async c=>b64(await crypto.subtle.digest("SHA-256",enc.encode("ls6"+c))).replace(/[^A-Za-z0-9]/g,"").slice(0,16);
 const ABC="ABCDEFGHJKMNPQRSTUVWXYZ23456789",isCode=c=>typeof c==="string"&&/^[A-Z2-9]{5}$/.test(c),awake=()=>navigator.wakeLock?.request("screen").catch(()=>{});
-const NONET="No connection. Check this phone's internet and try again.",store=o=>{try{o?localStorage.setItem("ls-room7",JSON.stringify({...o,at:Date.now()})):localStorage.removeItem("ls-room7")}catch{}},stored=()=>{try{const s=JSON.parse(localStorage.getItem("ls-room7"));return s&&isCode(s.code)&&Date.now()-s.at<3*36e5?s:null}catch{return null}};
+const NONET="No connection. Check this phone's internet and try again.",store=o=>{try{o?localStorage.setItem("ls-room8",JSON.stringify({...o,at:Date.now()})):localStorage.removeItem("ls-room8")}catch{}},stored=()=>{try{const s=JSON.parse(localStorage.getItem("ls-room8"));return s&&isCode(s.code)&&Date.now()-s.at<3*36e5?s:null}catch{return null}};
 let net=null;
 function hang(){if(!net)return;const N=net;net=null;N.dead=true;(N.timers||[]).forEach(clearInterval);N.bus.end()}
 /* Host */
@@ -286,7 +306,7 @@ async function join(code,key=rnd(12)){
     if(m.t==="s"&&m.rev>N.rev){if(Array.isArray(m.emos)&&V)m.emos.forEach(o=>{N.mine=N.mine.filter(x=>x.id!==o?.id);emote(o)});N.rev=m.rev;N.in=true;N.names=m.names;if(N.move&&m.ack>=N.move.q)N.move=null;N.q=Math.max(N.q,m.ack);store({role:"guest",code,key});const j=JSON.stringify([m.v,m.off]);if(j===N.old&&V)return;N.old=j;off=m.off;if(m.v){V=m.v;draw()}else{V=null;lobby()}}});
   N.mine=[];N.emo=o=>{N.mine.push({...o,at:Date.now()});say({a:"emo",id:o.id,e:o.e})};
   N.do=m=>{if(N.move)return;N.move={a:"move",q:++N.q,m};say(N.move)};
-  N.hello();N.timers.push(setInterval(()=>{const now=Date.now();if(!N.in){N.hello();if(now-N.t0>16000&&!V)home(N.bus.up()?"No room answers to that code. Check it, or ask the host to open the game.":NONET)}else{if(N.move)say(N.move);N.mine=N.mine.filter(x=>now-x.at<9000);N.mine.forEach(o=>say({a:"emo",id:o.id,e:o.e}))}
+  N.hello();N.timers.push(setInterval(()=>{const now=Date.now();if(!N.in){N.hello();if(now-N.t0>16000&&!V){if(!N.bus.up()&&now-N.t0>40000)return home(NONET);if(N.bus.up()&&!N.slow){N.slow=true;off="No answer yet. Check the code, or ask the host to go back to the game. We'll keep trying.";lobby()}}}else{if(N.move)say(N.move);N.mine=N.mine.filter(x=>now-x.at<9000);N.mine.forEach(o=>say({a:"emo",id:o.id,e:o.e}))}
     if(N.rx&&now-N.rx>15000&&off!=="Waiting for the host's phone…"){off="Waiting for the host's phone…";N.old="";V?draw():lobby()}},1500),setInterval(()=>N.in&&say({a:"ping"}),5000));
 }
 /* Open rooms */
@@ -296,7 +316,9 @@ function rooms(err=""){
   N.bus.on("info",d=>{if(!isCode(d.code)||!Number.isInteger(d.n)||d.n<1||d.n>4)return;if(found.size>60&&!found.has(d.code))return;found.set(d.code,{name:clean(d.name)||"Player",n:d.n,on:!!d.on,at:Date.now()});list()});
   N.timers.push(setInterval(()=>{N.bus.pub("ask",{});for(const[k,r]of found)if(Date.now()-r.at>14000)found.delete(k);list()},3500));roomsView(err);list();
 }
-document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&net){awake();net.bus.kick()}});addEventListener("online",()=>net?.bus.kick());
+/* Phones cut the connection while another app is open, so connect again on return */
+let leftAt=0;function back(){if(!net)return;awake();const gone=leftAt&&(IOS||Date.now()-leftAt>800);leftAt=0;if(!gone)return net.bus.kick();if(net.role==="host")net.seats.forEach(s=>s.last=Date.now());net.rx=net.rx?Date.now():0;net.bus.again()}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")back();else leftAt=Date.now()});addEventListener("pageshow",e=>{if(e.persisted){leftAt=leftAt||1;back()}});addEventListener("online",()=>net?.bus.kick());
 
 /* ---------- Screens ---------- */
 const HEART='<path d="M8 14C-4 6 2-2 8 3c6-5 12 3 0 11z"',lives=n=>`<span class="hs" role="img" aria-label="${n} of 3 lives">`+[0,1,2].map(i=>`<svg viewBox="0 0 16 15">${HEART} fill="${i<n?"#ff6b6b":"none"}" stroke="${i<n?"#ff6b6b":"#6f93a2"}" stroke-width="1.6"/></svg>`).join("")+"</span>";
@@ -322,18 +344,19 @@ function lobby(){
   </div><div class="col"><ul class="li">${L.map((n,i)=>`<li>${who(i)}<b>${esc(n)}</b>${i?"":"<span>Host</span>"}</li>`).join("")}</ul>${h?`<button class="big" data-a="start"${L.length>1?"":" disabled"}>${L.length>1?"Start game":"Waiting for players…"}</button>`:""}<button class="s" data-a="home">Leave</button></div></div>`;
 }
 function cover(){play(G.ev,G.P);const p=G.P[G.turn];sel=-1;app.innerHTML=`<div class="st" style="text-align:center"><p>${esc(G.pub)}</p><div class="crew">${who(G.turn)}</div><h2>Pass the phone to ${esc(p.name)}</h2><button class="big" data-a="ready" id="ready">I'm ${esc(p.name)}</button></div>`;$("ready").focus()}
-const REACT=["👏","😱","😂","🍀"];let sel=-1,sure=0,emoOn=false;
+const REACT=["👏","😱","😂","🍀","🖕"];let sel=-1,sure=0,emoOn=false;
 const faces=()=>REACT.map(e=>`<button class="em" data-a="emo" data-e="${e}" aria-label="React ${e}">${e}</button>`).join("");
 function draw(){
-  const v=V,m=v.P[v.me],on=v.turn===v.me&&!v.fin,need=v.min-v.drawn,f=document.activeElement?.id,nu=v.n!==seen&&seen>=0;seen=v.n;if(!v.hand[sel])sel=-1;const c=v.hand[sel],k=c&&C[c.k],wait=net?.move,names=a=>a.map(i=>v.P[i].name).join(" and ");
-  const h=v.fin?v.fin.w.length>1?`${names(v.fin.w)} tie!`:mode!=="local"&&v.fin.w[0]===v.me?"You win!":`${names(v.fin.w)} wins!`:m.out?"You're out!":on?v.danger?"Storm!":"Your turn":`${v.P[v.turn].name}'s turn`;
+  const v=V,m=v.P[v.me],on=v.turn===v.me&&!v.fin,need=v.min-v.drawn,q=v.pend,f=document.activeElement?.id,nu=v.n!==seen&&seen>=0;seen=v.n;if(!v.hand[sel])sel=-1;const c=v.hand[sel],k=c&&C[c.k],wait=net?.move,names=a=>a.map(i=>v.P[i].name).join(" and ");
+  const h=v.fin?v.fin.w.length>1?`${names(v.fin.w)} tie!`:mode!=="local"&&v.fin.w[0]===v.me?"You win!":`${names(v.fin.w)} wins!`:m.out?"You're out!":q?q.can?"Block it?":q.p===v.me?"Wait…":`${v.P[q.p].name} plays ${C[q.k].n}`:on?v.danger?"Storm!":"Your turn":`${v.P[v.turn].name}'s turn`;
   const plus=v.drawn>=6?4:v.drawn>=4?2:0,keep=v.pot?v.pot+plus:0;
-  const tip=k?`<p><b>${k.n}.</b> ${k.d}${on&&!c.ok&&k.t==="Action"?` <b>${why(v,c.k)}</b>`:""}</p>${k.t==="Action"?`<button data-a="play" id="pl"${c.ok&&!wait?"":" disabled"}>Play</button>`:""}`:
+  const tip=q&&q.can?`<p>Use your <b>Block</b> to cancel the <b>${C[q.k].n}</b>${q.to===v.me?" aimed at you":""}?<span class="wt"><i></i></span></p>`:q&&q.p===v.me?"<p>Rivals have a few seconds to block your card.</p>":k?`<p><b>${k.n}.</b> ${k.d}${on&&!c.ok&&k.t==="Action"?` <b>${why(v,c.k)}</b>`:""}</p>${k.t==="Action"?`<button data-a="play" id="pl"${c.ok&&!wait?"":" disabled"}>Play</button>`:""}`:
     `<p>${v.fin?"Thanks for playing!":on&&v.peek.length?`Next cards: <b>${v.peek.map(x=>C[x].n).join(", then ")}</b>`:on&&v.danger?"Your Lantern can block it. Without one, you lose a life and your gems at risk.":on&&need>0?`${v.drawn?"":"Start here: "}draw ${need===1?"a card":need+" cards"}. Tap your cards below to see what they do.`:on&&v.pot?`Keep your gems now, or draw again?${plus<4?` ${(plus?6:4)-v.drawn} more ${(plus?6:4)-v.drawn===1?"card":"cards"} for a +${plus?4:2} bonus.`:""}`:on?"No gems at risk. Draw again, or end your turn.":"Tap a card to see what it does. Send a reaction while you wait!"}</p>`;
   const act=v.fin?mode==="guest"?faces():'<button data-a="again" id="b1">Play again</button>':
+    q&&q.can?`<button data-a="block" id="b1"${wait?" disabled":""}>Block it</button><button class="s" data-a="pass" id="b2"${wait?" disabled":""}>Let it happen</button>`:
     on&&v.danger?`<button data-a="shield" id="b1"${v.hand.some(x=>x.k==="lantern")&&!wait?"":" disabled"}>Use Lantern</button><button class="r" data-a="hit" id="b2"${wait?" disabled":""}>Lose 1 life</button>`:
-    on?`<button data-a="draw" id="b1"${wait?" disabled":""}>Draw a card</button><button class="s" data-a="save" id="b2"${need<=0&&!wait?"":" disabled"}>${keep?`Keep ${pl(keep,"gem")}`:"End turn"}</button>`:faces();
-  const strip=emoOn&&(on||v.fin&&mode!=="guest");
+    on?`<button data-a="draw" id="b1"${wait||q?" disabled":""}>Draw a card</button><button class="s" data-a="save" id="b2"${need<=0&&!wait&&!q?"":" disabled"}>${keep?`Keep ${pl(keep,"gem")}`:"End turn"}</button>`:faces();
+  const strip=emoOn&&!q?.can&&(on||v.fin&&mode!=="guest");
   app.innerHTML=`<div class="gm"><div class="top"><b>${v.final&&!v.fin?"Last round!":`Goal: ${v.goal} gems`}</b>${mode==="host"||mode==="guest"?`<button class="s" data-a="face" aria-label="Reactions" aria-pressed="${emoOn}" style="font-size:28px">😀</button>`:""}<button class="s" data-a="sound" aria-label="Sound" aria-pressed="${!quiet}">${ICON()}</button><button class="s" data-a="help" aria-label="How to play">?</button><button class="s" data-a="leave" aria-label="Leave the game">✕</button></div>
   <div class="op">${v.P.map((x,i)=>i===v.me?"":`<div class="${i===v.turn&&!v.fin?"on":""}${x.out?" out":""}"><div class="x">${who(i)}<div><b>${esc(x.name)}</b>${lives(x.light)}</div></div>${bar(x,i,v.goal)}<div class="sm"><span>${pl(x.pts,"gem")}</span><span>${x.out?"Out":pl(x.cards,"card")}</span></div></div>`).join("")}</div>
   <div class="tab${on?" on":""}"><div class="tc"><div${nu?' class="nu"':""}>${v.last&&v.last!=="back"?card(v.last):BACK}</div><span>${v.left} cards left</span><span class="sl">${pl(v.storms,"Storm")} left</span></div><div class="i"><h2>${esc(h)}</h2>${v.fin?`<p class="nt fw">${esc(v.fin.why)}</p><div class="rank">${v.P.map((x,i)=>[x,i]).sort((a,b)=>a[0].out-b[0].out||b[0].pts-a[0].pts).map(([x])=>`<div><span>${esc(x.name)}</span><span>${x.out?"Out":pl(x.pts,"gem")}</span></div>`).join("")}</div>`:`<p class="nt" aria-live="polite">${esc(off||v.note)}</p>${on?`<div class="gr">${GEM}<b>${v.pot}</b><span>at risk</span></div>${v.danger?"":`<div class="rk"><span>Storm chance ${v.risk}%</span><i><u style="width:${Math.min(100,v.risk*2.5)}%"></u></i></div>`}`:`<p>Cards drawn: <b>${v.drawn}</b></p>`}`}</div></div>
@@ -342,18 +365,23 @@ function draw(){
   <div class="hand${v.hand.length>5?" many":""}">${v.hand.map((x,i)=>`<button data-a="sel" data-i="${i}" id="h${i}" class="${i===sel?"sel":""}${on&&!x.ok&&C[x.k].t==="Action"?" dim":""}" style="background:${C[x.k].c}" aria-pressed="${i===sel}" aria-label="${C[x.k].n}: ${C[x.k].d}"><svg viewBox="0 0 200 190" aria-hidden="true">${ART[x.k]}</svg><span>${C[x.k].n}</span></button>`).join("")||`<p>${m.out?"You can still watch and send reactions.":"No cards in your hand"}</p>`}</div></div>`;
   const e=f&&$(f);if(e&&!e.disabled)e.focus({preventScroll:true});bars(v);play(v.ev,v.P,v);if(!v.fin&&on&&!wasOn)emoOn=false;if(on&&!wasOn&&mode!=="local"&&!["start","win"].includes(v.ev.t))setTimeout(()=>snd("turn"),500);wasOn=on;
 }
-const why=(v,k)=>v.danger?"Not during a Storm.":v.plays>=PLAYS?"You already played 2 cards.":k==="raft"?"You need 2 gems at risk.":k==="seagull"?"Rivals have no cards.":"";
+const why=(v,k)=>v.pend?"Wait a moment.":v.danger?"Not during a Storm.":v.plays>=PLAYS?"You already played 2 cards.":k==="raft"?"You need 2 gems at risk.":k==="seagull"?"Rivals have no cards.":"";
 /* ---------- Moves ---------- */
-function refresh(){if(mode==="local"){V=viewOf(G,G.turn);draw()}else if(mode==="solo"||mode==="host"){V=viewOf(G,0);draw();if(mode==="host")net.push?.();robots()}}
+function refresh(){if(mode==="local"){V=viewOf(G,G.turn);draw()}else if(mode==="solo"||mode==="host"){V=viewOf(G,0);draw();if(mode==="host")net.push?.();referee();robots()}}
 function move(m){sel=-1;if(mode==="guest"){net.do(m);return draw()}const was=G.turn;act(G,mode==="local"?G.turn:0,m);if(mode==="local"&&G.turn!==was&&!G.fin)cover();else refresh()}
 function think(G,p){const j=G.P[p],know=j.peek[0];if(G.danger)return{a:j.hand.includes("lantern")?"shield":"hit"};const need=goal(G.P.length)-j.pts,lim=Math.max(1,Math.min(j.light>1?5:3,need));
   const i=j.hand.findIndex(k=>canPlay(G,p,k)&&(k==="compass"?know==="storm":k==="raft"?G.pot>=4:k==="spyglass"?G.pot>=2:true));if(i>=0){const k=j.hand[i],R=rivals(G,p,k).sort((a,b)=>G.P[b].pts-G.P[a].pts);return{a:"play",i,k,to:R[0]}}return G.drawn>=G.min&&(G.pot>=lim||know==="storm")?{a:"save"}:{a:"draw"}}
-let botT=0;function robots(){clearTimeout(botT);if(!G||G.fin)return;const s=net?.seats?.[G.turn],bot=mode==="solo"?G.turn!==0:mode==="host"&&G.turn>0&&Date.now()-(s?.last||0)>25000;if(!bot)return;
-  botT=setTimeout(()=>{if(!G||G.fin)return;act(G,G.turn,think(G,G.turn));refresh()},G.ev.t==="start"?3000:G.ev.t==="draw"?1100:1700)}
+/* Rivals get 6 seconds to block a card */
+const wantsBlock=(G,i)=>G.pend.to===i||G.pend.k==="raft"&&G.pot>=5||Math.random()<.2;
+let refT=0,refId=0;function referee(){if(!G||!G.pend||G.fin){clearTimeout(refT);refId=0;return}if(refId===G.pend.id)return;const id=refId=G.pend.id;clearTimeout(refT);
+  const go=(p,a)=>{if(G?.pend?.id===id&&(mode==="solo"||mode==="host")){act(G,p,{a});refresh()}};
+  G.pend.ask.forEach(i=>{if(i&&(mode==="solo"||Date.now()-(net?.seats?.[i]?.last||0)>15000))setTimeout(()=>{if(G?.pend?.id===id)go(i,wantsBlock(G,i)?"block":"pass")},1300)});refT=setTimeout(()=>go(-1,"time"),mode==="host"?6600:6100)}
+let botT=0;function robots(){clearTimeout(botT);if(!G||G.fin||G.pend)return;const s=net?.seats?.[G.turn],bot=mode==="solo"?G.turn!==0:mode==="host"&&G.turn>0&&Date.now()-(s?.last||0)>25000;if(!bot)return;
+  botT=setTimeout(()=>{if(!G||G.fin||G.pend)return;act(G,G.turn,think(G,G.turn));refresh()},G.ev.t==="start"?3000:G.ev.t==="draw"?1100:1700)}
 const shown=new Set();let lane=0;
 function emote(o){if(!o||typeof o.id!=="string"||!REACT.includes(o.e)||!V||!V.P[o.p]||shown.has(o.id))return;shown.add(o.id);if(shown.size>200)shown.delete(shown.values().next().value);snd("tap");
   const d=document.createElement("div");d.className="emo";d.style.left=[50,21,79][lane++%3]+"%";d.innerHTML=`<span>${o.e}</span>${who(o.p)}<b>${esc(V.P[o.p].name)}</b>`;fx2.append(d);while(fx2.children.length>6)fx2.firstChild.remove();setTimeout(()=>d.remove(),2600)}
-const fresh=n=>{wipe();seen=-1;G=newGame(n)};
+const fresh=n=>{wipe();clearTimeout(refT);refId=0;seen=-1;G=newGame(n,mode!=="local")};
 app.onclick=e=>{const b=e.target.closest("button[data-a]");if(!b||b.disabled)return;const a=b.dataset.a,er=t=>{const x=app.querySelector(".er");if(x)x.textContent=t};if(a!=="sound"&&a!=="emo")snd("tap");setName();
   const named=()=>{if(me)return true;er("Enter your name first.");$("nm")?.focus();return false};
   switch(a){
@@ -372,7 +400,7 @@ app.onclick=e=>{const b=e.target.closest("button[data-a]");if(!b||b.disabled)ret
   case"sel":{const i=+b.dataset.i;sel=sel===i?-1:i;emoOn=false;return draw()}
   case"play":{const x=V.hand[sel],m={a:"play",i:sel,k:x.k};if(x.k!=="seagull"&&x.k!=="wave")return move(m);if(x.to.length===1)return move({...m,to:x.to[0]});
     $("tb").innerHTML=x.to.map(t=>`<button class="big" data-t="${t}">${esc(V.P[t].name)}</button>`).join("")+'<button class="s">Cancel</button>';$("tb").onclick=q=>{const z=q.target.closest("button");if(!z)return;$("tg").close();if(z.dataset.t)move({...m,to:+z.dataset.t})};return $("tg").showModal()}
-  case"draw":case"save":case"shield":case"hit":return move({a})}
+  case"draw":case"save":case"shield":case"hit":case"block":case"pass":return move({a})}
 };
 /* ---------- Help, one page at a time ---------- */
 const rows=a=>`<div class="cl">${a.map(k=>`${card(k)}<span><b>${C[k].n}.</b> ${C[k].d}</span>`).join("")}</div>`;
@@ -380,9 +408,9 @@ const HELP=[["Watch: 44 seconds",""],
 ["The goal",`<div class="fig">${card("shell")}${card("pearl")}${card("anchor")}</div><p>Collect gems. The first to reach the goal starts the last round, and then <b>the most gems wins</b>. You also win if all your rivals run out of lives.</p><p>2 players: 20 gems<br>3 players: 18 gems<br>4 players: 15 gems</p>`],
 ["Your turn",`<ol><li><b>Draw a card.</b> Gems you draw are <b>at risk</b>.</li><li><b>Choose:</b> draw again for more gems, or press <b>Keep</b> to make them <b>safe</b>. Keeping ends your turn.</li><li>Play up to 2 action cards whenever you like in your turn.</li><li><b>Bonus:</b> draw 4 cards before you keep for +2 gems, or 6 cards for +4.</li></ol>`],
 ["Storms",`<div class="fig">${card("storm")}${card("lantern")}</div><p>A Storm ends your turn. You lose <b>1 life</b> and <b>all your gems at risk</b>. Safe gems stay safe.</p><p>A <b>Lantern</b> blocks one Storm.</p><p>You have <b>3 lives, and you can't get them back.</b> Lose all 3 and you're out of the game.</p>`],
-["Action cards",rows(["spyglass","compass","seagull","wave","raft"])],
-["The deck",(()=>{const D=[2,3,4].map(deckOf),R=(n,f)=>`<tr><td>${n}</td>${D.map(d=>`<td>${f(d)}</td>`).join("")}</tr>`;return`<div class="dw"><table class="dt"><tr><th>Players</th><th>2</th><th>3</th><th>4</th></tr>${["storm","shell","pearl","anchor","lantern"].map(k=>R(C[k].n,d=>d.q[k])).join("")}${R("Action cards",d=>d.act)}${R("Cards at the start",d=>d.all)}</table><p>Everyone also starts with 1 Lantern and 2 action cards. The deck is shuffled once. Drawn cards don't come back, so count the Storms!</p></div>`})()],
-["Good to know",`<ol><li>Rivals can't see what you draw. Only Storms are shown to everyone.</li><li>When a Storm hits, the next player picks up half of the lost gems.</li><li>If you're alone in last place, you get a free action card each turn.</li><li>You can hold 6 cards.</li></ol>`]];
+["Action cards",rows(["spyglass","compass","seagull","wave","raft","block"])],
+["The deck",(()=>{const D=[2,3,4].map(deckOf),R=(n,f)=>`<tr><td>${n}</td>${D.map(d=>`<td>${f(d)}</td>`).join("")}</tr>`;return`<div class="dw"><table class="dt"><tr><th>Players</th><th>2</th><th>3</th><th>4</th></tr>${["storm","shell","pearl","anchor","lantern","block"].map(k=>R(C[k].n,d=>d.q[k])).join("")}${R("Action cards",d=>d.act)}${R("Cards at the start",d=>d.all)}</table><p>Everyone also starts with 1 Lantern and 2 action cards. The deck is shuffled once. Drawn cards don't come back, so count the Storms!</p></div>`})()],
+["Good to know",`<ol><li>Rivals can't see what you draw. Only Storms are shown to everyone.</li><li>When a Storm hits, the next player picks up half of the lost gems.</li><li>If you're alone in last place, you get a free action card each turn.</li><li>You have 6 seconds to use a Block. There are none when you share one phone.</li><li>You can hold 6 cards.</li></ol>`]];
 let hp=0;function help(i){hp=i;const d=$("dl");$("dt").textContent=HELP[i][0];if(i)$("pg").innerHTML=HELP[i][1];else{$("pg").innerHTML=`<video id="vi" controls playsinline preload="none" poster="how-to-play.jpg?v=6" width="720" height="1280" aria-label="How to play, a short narrated video with captions"><source src="how-to-play.mp4?v=6" type="video/mp4"></video>`;$("vi").querySelector("source").onerror=()=>hp===0&&d.open&&help(1)}
   $("pn").textContent=`${i+1} of ${HELP.length}`;$("pb").disabled=!i;$("px").textContent=i===HELP.length-1?"Done":i?"Next":"Read the rules";if(!d.open)d.showModal()}
 $("pb").onclick=()=>help(hp-1);$("px").onclick=()=>hp===HELP.length-1?$("dl").close():help(hp+1);$("ce").onclick=()=>$("dl").close();$("dl").onclose=()=>{$("vi")?.pause();$("pg").innerHTML=""};
