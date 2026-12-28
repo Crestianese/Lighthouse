@@ -55,7 +55,7 @@ dialog{background:var(--n2);color:var(--f);border:2px solid var(--n3);border-rad
 <script>
 "use strict";
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";"),clean=s=>String(s??"").replace(/\s+/g," ").trim().slice(0,14);
-const app=$("app");const VERSION=9;let G=null,V=null,mode="",seen=-1,me="",off="";try{me=localStorage.getItem("ls-name")||""}catch{}
+const app=$("app");const VERSION=10;let G=null,V=null,mode="",seen=-1,me="",off="";try{me=localStorage.getItem("ls-name")||""}catch{}
 const gem=(x,y,s,c,l,k)=>`<g transform="translate(${x} ${y}) scale(${s/20})"><path d="M-12-17h24l10 12L0 19-22-5z" fill="${c}"/><path d="M-12-17l5 12h14l5-12z" fill="${l}"/><path d="M-22-5h15L0 19zM22-5H7L0 19z" fill="${k}"/><path d="M-9-14h8" stroke="#fff" stroke-width="2.500" stroke-linecap="round"/></g>`;
 const C={
 storm:{n:"Storm",t:"Danger",c:"#4b3f72",d:"You lose 1 life and your gems at risk."},
@@ -95,7 +95,7 @@ ART.anchor='<circle cx="100" cy="86" r="66" fill="#b5871d"/>'+gem(100,54,28,"#ff
 
 const gm=n=>`${n} gem${n===1?"":"s"}`;
 /* ---------- Rules ---------- */
-const HAND=6,PLAYS=2,bold=n=>n>=6?4:n>=4?2:0,goal=n=>n===2?20:n===3?18:15;
+const HAND=6,PLAYS=2,bold=n=>n>=6?4:n>=4?2:0,goal=()=>25;
 const DECK=(n,b=true)=>n===2?{storm:8,shell:12,pearl:10,anchor:6,lantern:4,block:b?4:0,spyglass:b?5:6,compass:b?3:5,seagull:4,wave:4,raft:b?4:5}
   :{storm:11,shell:18,pearl:15,anchor:9,lantern:n+3,block:b?6:0,spyglass:b?4:6,compass:b?3:5,seagull:6,wave:6,raft:b?4:6};
 let EV=Date.now()%1e9;const event=(G,t,o)=>G.ev={id:++EV,t,...o};
@@ -405,13 +405,13 @@ app.onclick=e=>{const b=e.target.closest("button[data-a]");if(!b||b.disabled)ret
 /* ---------- Help, one page at a time ---------- */
 const rows=a=>`<div class="cl">${a.map(k=>`${card(k)}<span><b>${C[k].n}.</b> ${C[k].d}</span>`).join("")}</div>`;
 const HELP=[["Watch: 44 seconds",""],
-["The goal",`<div class="fig">${card("shell")}${card("pearl")}${card("anchor")}</div><p>Collect gems. The first to reach the goal starts the last round, and then <b>the most gems wins</b>. You also win if all your rivals run out of lives.</p><p>2 players: 20 gems<br>3 players: 18 gems<br>4 players: 15 gems</p>`],
+["The goal",`<div class="fig">${card("shell")}${card("pearl")}${card("anchor")}</div><p>Collect gems. The first to reach the goal starts the last round, and then <b>the most gems wins</b>. You also win if all your rivals run out of lives.</p><p>The goal is <b>25 gems</b>, for any number of players.</p>`],
 ["Your turn",`<ol><li><b>Draw a card.</b> Gems you draw are <b>at risk</b>.</li><li><b>Choose:</b> draw again for more gems, or press <b>Keep</b> to make them <b>safe</b>. Keeping ends your turn.</li><li>Play up to 2 action cards whenever you like in your turn.</li><li><b>Bonus:</b> draw 4 cards before you keep for +2 gems, or 6 cards for +4.</li></ol>`],
 ["Storms",`<div class="fig">${card("storm")}${card("lantern")}</div><p>A Storm ends your turn. You lose <b>1 life</b> and <b>all your gems at risk</b>. Safe gems stay safe.</p><p>A <b>Lantern</b> blocks one Storm.</p><p>You have <b>3 lives, and you can't get them back.</b> Lose all 3 and you're out of the game.</p>`],
 ["Action cards",rows(["spyglass","compass","seagull","wave","raft","block"])],
 ["The deck",(()=>{const D=[2,3,4].map(deckOf),R=(n,f)=>`<tr><td>${n}</td>${D.map(d=>`<td>${f(d)}</td>`).join("")}</tr>`;return`<div class="dw"><table class="dt"><tr><th>Players</th><th>2</th><th>3</th><th>4</th></tr>${["storm","shell","pearl","anchor","lantern","block"].map(k=>R(C[k].n,d=>d.q[k])).join("")}${R("Action cards",d=>d.act)}${R("Cards at the start",d=>d.all)}</table><p>Everyone also starts with 1 Lantern and 2 action cards. The deck is shuffled once. Drawn cards don't come back, so count the Storms!</p></div>`})()],
 ["Good to know",`<ol><li>Rivals can't see what you draw. Only Storms are shown to everyone.</li><li>When a Storm hits, the next player picks up half of the lost gems.</li><li>If you're alone in last place, you get a free action card each turn.</li><li>You have 6 seconds to use a Block. There are none when you share one phone.</li><li>You can hold 6 cards.</li></ol>`]];
-let hp=0;function help(i){hp=i;const d=$("dl");$("dt").textContent=HELP[i][0];if(i)$("pg").innerHTML=HELP[i][1];else{$("pg").innerHTML=`<video id="vi" controls playsinline preload="none" poster="how-to-play.jpg?v=6" width="720" height="1280" aria-label="How to play, a short narrated video with captions"><source src="how-to-play.mp4?v=6" type="video/mp4"></video>`;$("vi").querySelector("source").onerror=()=>hp===0&&d.open&&help(1)}
+let hp=0;function help(i){hp=i;const d=$("dl");$("dt").textContent=HELP[i][0];if(i)$("pg").innerHTML=HELP[i][1];else{$("pg").innerHTML=`<video id="vi" controls playsinline preload="none" poster="how-to-play.jpg?v=10" width="720" height="1280" aria-label="How to play, a short narrated video with captions"><source src="how-to-play.mp4?v=10" type="video/mp4"></video>`;$("vi").querySelector("source").onerror=()=>hp===0&&d.open&&help(1)}
   $("pn").textContent=`${i+1} of ${HELP.length}`;$("pb").disabled=!i;$("px").textContent=i===HELP.length-1?"Done":i?"Next":"Read the rules";if(!d.open)d.showModal()}
 $("pb").onclick=()=>help(hp-1);$("px").onclick=()=>hp===HELP.length-1?$("dl").close():help(hp+1);$("ce").onclick=()=>$("dl").close();$("dl").onclose=()=>{$("vi")?.pause();$("pg").innerHTML=""};
 /* Load the newest version by itself, but never in the middle of a game */
