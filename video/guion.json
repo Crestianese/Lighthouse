@@ -50,7 +50,7 @@
    "id": "acciones",
    "titulo": "Action cards help you",
    "voz": [
-    "Action cards help you. Look at the next cards, skip a card,",
+    "Action cards let you see what's next, skip a card,",
     "steal from a rival, or make them draw more."
    ]
   },
@@ -75,7 +75,7 @@
    "titulo": "Block a rival's card",
    "voz": [
     "Did a rival play a card? Block it!",
-    "But hurry. You have {bloqueo} seconds."
+    "You have {bloqueo} seconds. And a block can be blocked, too!"
    ]
   },
   {

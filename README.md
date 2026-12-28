@@ -15,7 +15,7 @@ To install it, open the site and choose **Add to Home Screen**.
 3. If it doesn't, edit `video/guion.json` (what the narrator says) and run `video/hacer.sh`.
 4. Run `python3 video/version.py`, then commit to the `main` branch. Open games update by themselves.
 
-If you change the messages sent between phones, also change `lighthouse-storm/v10/` in `index.html`, so old and new versions don't mix.
+If you change the messages sent between phones, also change `lighthouse-storm/v11/` in `index.html`, so old and new versions don't mix.
 
 ## Files
 

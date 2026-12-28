@@ -58,7 +58,7 @@ dialog{background:var(--n2);color:var(--f);border:2px solid var(--n3);border-rad
 <script>
 "use strict";
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";"),clean=s=>String(s??"").replace(/\s+/g," ").trim().slice(0,14);
-const app=$("app");const VERSION=16;let G=null,V=null,mode="",seen=-1,me="",off="";try{me=localStorage.getItem("ls-name")||""}catch{}
+const app=$("app");const VERSION=17;let G=null,V=null,mode="",seen=-1,me="",off="";try{me=localStorage.getItem("ls-name")||""}catch{}
 const gem=(x,y,s,c,l,k)=>`<g transform="translate(${x} ${y}) scale(${s/20})"><path d="M-12-17h24l10 12L0 19-22-5z" fill="${c}"/><path d="M-12-17l5 12h14l5-12z" fill="${l}"/><path d="M-22-5h15L0 19zM22-5H7L0 19z" fill="${k}"/><path d="M-9-14h8" stroke="#fff" stroke-width="2.500" stroke-linecap="round"/></g>`;
 const C={
 storm:{n:"Storm",t:"Danger",c:"#4b3f72",d:"You lose 1 life and your gems at risk."},
@@ -71,7 +71,7 @@ compass:{n:"Compass",t:"Action",c:"#8c4a2f",d:"Send the next card to the bottom 
 seagull:{n:"Seagull",t:"Action",c:"#4d6b7a",d:"Steal a random card from a rival."},
 wave:{n:"Wave",t:"Action",c:"#17697a",d:"A rival must draw 1 extra card on their next turn."},
 stop:{n:"Anchor",t:"Action",c:"#3d4a78",d:"End your turn now without drawing. Gems at risk become safe."},
-block:{n:"Block",t:"Shield",c:"#5a4632",d:"Cancel an action card right after a rival plays it."},
+block:{n:"Block",t:"Shield",c:"#5a4632",d:"Cancel a rival's action card, or a rival's Block, right after they play it."},
 raft:{n:"Raft",t:"Action",c:"#2c5a4a",d:"Make half of your gems at risk safe, and keep playing."}};
 const RAFT='<circle cx="100" cy="80" r="66" fill="#3f8069"/><circle cx="146" cy="44" r="15" fill="#ffc93c"/><path d="M97 26h7v92h-7z" fill="#7a4a24"/><path d="M106 32c30 10 42 34 44 66h-44z" fill="#e4f4f1"/><path d="M106 60c18 0 32 4 40 12l3 13c-12-6-26-8-43-8z" fill="#ff7a59"/><path d="M95 40 62 98h33z" fill="#cfe6e0"/><path d="M104 24l16 6-16 7z" fill="#ffc93c"/><g fill="#b9773a" stroke="#7a4a24" stroke-width="3"><rect x="38" y="116" width="126" height="13" rx="6.500"/><rect x="32" y="128" width="138" height="14" rx="7"/></g><path d="M66 114v30M136 114v30" stroke="#f0d9a8" stroke-width="5"/><rect x="52" y="96" width="28" height="21" rx="3" fill="#8a6410"/><path d="M52 105h28" stroke="#ffc93c" stroke-width="4"/>'+'<path d="M0 142q12-10 25 0t25 0 25 0 25 0 25 0 25 0 25 0 25 0V190H0z" fill="#0d1f33" opacity=".55"/>';
 const mar='<path d="M0 142q12-10 25 0t25 0 25 0 25 0 25 0 25 0 25 0 25 0V190H0z" fill="#0d1f33" opacity=".55"/>';
@@ -125,9 +125,11 @@ const rivals=(G,p,k)=>alive(G).filter(i=>i!==p&&(k!=="seagull"||G.P[i].hand.leng
 const canPlay=(G,p,k)=>!G.fin&&!G.pend&&!(k==="stop"&&G.drawn>=G.min)&&!G.danger&&G.turn===p&&G.plays<PLAYS&&C[k].t==="Action"&&!(k==="seagull"&&!rivals(G,p,k).length)&&!(k==="compass"&&G.d.length<2)&&!(k==="raft"&&G.pot<2);
 function act(G,p,m){
   if(G.fin||!m)return;
-  if(G.pend){const q=G.pend;if(m.a==="time"&&p===-1){G.pend=null;return fire(G,q)}if(!q.ask.includes(p))return;
-    if(m.a==="block"){const j=G.P[p],i=j.hand.indexOf("block");if(i<0)return;j.hand.splice(i,1);G.pend=null;G.n++;G.last="block";G.hid=-1;event(G,"block",{p,to:q.p,k:q.k});const c=C[q.k].n;say(G,p,`You blocked the ${c}!`,`${j.name} blocked the ${c}!`);G.P[q.p].note=`${j.name} blocked your ${c}!`}
-    if(m.a==="pass"){q.ask=q.ask.filter(i=>i!==p);if(!q.ask.length){G.pend=null;fire(G,q)}}return}
+  if(G.pend){const q=G.pend;if(m.a==="time"&&p===-1)return settle(G,q);if(!q.ask.includes(p))return;
+    if(m.a==="block"){const j=G.P[p],i=j.hand.indexOf("block");if(i<0)return;j.hand.splice(i,1);G.n++;G.last="block";G.hid=-1;const c=q.n?"Block":C[q.k].n,to=q.n?q.by:q.p;event(G,"block",{p,to,k:q.n?"block":q.k});
+      say(G,p,`You blocked ${G.P[to].name}'s ${c}!`,`${j.name} blocked ${G.P[to].name}'s ${c}!`);G.P[to].note=`${j.name} blocked your ${c}!`;
+      q.n++;q.by=p;q.id=++EV;q.ask=alive(G).filter(i=>i!==p&&G.P[i].hand.includes("block"));if(!q.ask.length)settle(G,q);return}
+    if(m.a==="pass"){q.ask=q.ask.filter(i=>i!==p);if(!q.ask.length)settle(G,q)}return}
   if(p!==G.turn)return;const j=G.P[p],N=j.name;
   if(m.a==="draw"&&!G.danger){
     const k=G.d.shift();G.drawn++;G.n++;G.last=k;G.hid=k==="storm"?-1:p;j.peek.shift();
@@ -149,14 +151,15 @@ function act(G,p,m){
   }else if(m.a==="play"){
     const k=j.hand[m.i];if(!k||k!==m.k||!canPlay(G,p,k))return;const need=k==="seagull"||k==="wave",r=G.P[m.to];
     if(need&&!rivals(G,p,k).includes(m.to))return;
-    j.hand.splice(m.i,1);G.plays++;G.n++;G.last=k;G.hid=-1;const q={id:++EV,p,k,to:need?m.to:null,ask:alive(G).filter(i=>i!==p&&G.P[i].hand.includes("block"))};
+    j.hand.splice(m.i,1);G.plays++;G.n++;G.last=k;G.hid=-1;const q={id:++EV,p,k,to:need?m.to:null,n:0,by:-1,ask:alive(G).filter(i=>i!==p&&G.P[i].hand.includes("block"))};
     if(q.ask.length){G.pend=q;event(G,"ask",{p,k,to:q.to});say(G,p,`You play ${C[k].n}. Will anyone block it?`,`${N} plays ${C[k].n}${need?" on "+r.name:""}.`);if(need)r.note=`${N} plays ${C[k].n} on you!`;return}
     fire(G,q)
   }
 }
 /* An action card takes effect, unless a rival blocked it */
-function fire(G,{p,k,to}){
-  const j=G.P[p],N=j.name,r=G.P[to];event(G,"play",{p,k,to});G.last=k;G.hid=-1;{
+function settle(G,q){G.pend=null;if(q.n%2)return;fire(G,q);if(q.n&&!G.fin)G.P.forEach(x=>x.note="The Block was blocked! "+x.note)}
+function fire(G,{p,k,to,n}){
+  const j=G.P[p],N=j.name,r=G.P[to];event(G,"play",{p,k,to,back:n>0});G.last=k;G.hid=-1;{
     if(k==="stop"){const b=bank(G);say(G,p,b?`You dropped anchor and kept ${gm(b)}.`:"You dropped anchor. No draw this turn!",`${N} dropped anchor and ended the turn.`);reach(G,j);return next(G)}
     if(k==="spyglass"){j.peek=G.d.slice(0,2);say(G,p,"You looked ahead.",`${N} used a Spyglass.`)}
     if(k==="compass"){G.d.push(G.d.shift());j.peek.shift();say(G,p,"The next card went to the bottom.",`${N} used a Compass.`)}
@@ -167,7 +170,7 @@ function fire(G,{p,k,to}){
 }
 function reach(G,j){if(j.pts>=goal(G.P.length)&&!G.final){G.final=true;G.pub+=" Last round!";G.P.forEach(x=>x.note+=" Last round!")}}
 /* What one player is allowed to see */
-const viewOf=(G,p)=>({me:p,turn:G.turn,pot:p===G.turn||G.fin?G.pot:null,min:G.min,pend:G.pend&&{id:G.pend.id,p:G.pend.p,k:G.pend.k,to:G.pend.to,can:G.pend.ask.includes(p)},drawn:G.drawn,plays:G.plays,danger:G.danger,n:G.n,ev:G.ev,fin:G.fin,final:G.final,left:G.d.length,storms:G.d.filter(k=>k==="storm").length,risk:p===G.turn&&G.d.length?Math.round(100*G.d.filter(k=>k==="storm").length/G.d.length):0,goal:goal(G.P.length),
+const viewOf=(G,p)=>({me:p,turn:G.turn,pot:p===G.turn||G.fin?G.pot:null,min:G.min,pend:G.pend&&{id:G.pend.id,p:G.pend.p,k:G.pend.k,to:G.pend.to,n:G.pend.n,by:G.pend.by,can:G.pend.ask.includes(p)},drawn:G.drawn,plays:G.plays,danger:G.danger,n:G.n,ev:G.ev,fin:G.fin,final:G.final,left:G.d.length,storms:G.d.filter(k=>k==="storm").length,risk:p===G.turn&&G.d.length?Math.round(100*G.d.filter(k=>k==="storm").length/G.d.length):0,goal:goal(G.P.length),
   last:G.hid>=0&&G.hid!==p?"back":G.last,hand:G.P[p].hand.map(k=>({k,ok:canPlay(G,p,k),to:canPlay(G,p,k)?rivals(G,p,k):[]})),peek:G.P[p].peek,note:G.P[p].note,
   P:G.P.map((x,i)=>({name:x.name,light:x.light,out:x.out,pts:x.pts,cards:x.hand.length-(i===G.turn&&i!==p&&!G.fin?Math.min(G.kept,x.hand.length):0)}))});
 
@@ -232,8 +235,8 @@ function play(ev,P,v){
   if(ev.t==="save"){snd(ev.b?"bold":ev.v?"save":"draw");return ev.v?show(`<div class="duel solo">${who(ev.p,"hop")}<b>+${ev.v} ${ev.v===1?"gem":"gems"}${ev.b?" Bonus!":""}</b></div>`,1300):0}
   if(ev.t==="ask")return snd(v?.pend?.can?"turn":"draw");
   if(ev.t==="block"){snd("shield");return show(`<div class="duel"><div class="ro2"><div class="a">${who(ev.p,"hop")}<i>${N(ev.p)}</i></div><div class="a">${who(ev.to,"ouch")}<i>${N(ev.to)}</i></div><div class="cd wall">${card("block")}</div></div><b class="pop">${C[k].n} blocked!</b></div>`,1700)}
-  if(ev.t==="play"){snd(k);return ev.to==null?show(`<div class="duel solo"><div class="ro2">${who(ev.p,"hop")}<div class="cd">${card(k)}</div></div><b>${TXT[k]}</b></div>`,1300):
-    show(`<div class="duel"><div class="ro2"><div class="a">${who(ev.p,"lunge")}<i>${N(ev.p)}</i></div><div class="a">${who(ev.to,"flip ouch late")}<i>${N(ev.to)}</i></div><div class="cd fly">${card(k)}</div></div><b class="pop">${TXT[k]}</b></div>`,1600)}
+  if(ev.t==="play"){snd(k);if(ev.back)setTimeout(()=>snd("shield"),250);const say=(ev.back?"Block blocked! ":"")+TXT[k];return ev.to==null?show(`<div class="duel solo"><div class="ro2">${who(ev.p,"hop")}<div class="cd">${card(k)}</div></div><b>${say}</b></div>`,ev.back?2000:1300):
+    show(`<div class="duel"><div class="ro2"><div class="a">${who(ev.p,"lunge")}<i>${N(ev.p)}</i></div><div class="a">${who(ev.to,"flip ouch late")}<i>${N(ev.to)}</i></div><div class="cd fly">${card(k)}</div></div><b class="pop">${say}</b></div>`,ev.back?2200:1600)}
   if(ev.t==="win"){const mine=mode==="local"||ev.w.includes(me);snd(mine?"win":"lose");show(`<div class="win"><span class="beam"></span><div class="ro2">${ev.w.map(i=>`<div class="a">${who(i,"champ")}<i>${N(i)}</i></div>`).join("")}</div><b>${mine?"Victory!":ev.w.map(N).join(" and ")+(ev.w.length>1?" win!":" wins!")}</b></div>`,mine?4600:3000,"tapme");if(mine)confetti()}
 }
 const bar=(x,i,goal,pot=0)=>`<div class="pb" role="progressbar" aria-label="${esc(x.name)}'s points" aria-valuemin="0" aria-valuemax="${goal}" aria-valuenow="${Math.min(goal,x.pts)}"><i data-bar="${i}" style="width:${Math.min(100,100*x.pts/goal)}%;background:${COL[i]}"></i>${pot?`<u style="width:${Math.min(100-Math.min(100,100*x.pts/goal),100*pot/goal)}%;background-color:${COL[i]}"></u>`:""}</div>`;
@@ -245,7 +248,7 @@ document.addEventListener("visibilitychange",()=>{if(!AC)return;if(document.visi
 /* ---------- Messages between phones ----------
    Phones talk through public MQTT servers, all at once, so one can fail.
    Everything about a game is encrypted between the host and each player. */
-const BROKERS=window.BROKERS||["wss://broker.emqx.io:8084/mqtt","wss://test.mosquitto.org:8081/mqtt","wss://broker.hivemq.com:8884/mqtt"],PFX="lighthouse-storm/v10/";
+const BROKERS=window.BROKERS||["wss://broker.emqx.io:8084/mqtt","wss://test.mosquitto.org:8081/mqtt","wss://broker.hivemq.com:8884/mqtt"],PFX="lighthouse-storm/v11/";
 const enc=new TextEncoder(),dec=new TextDecoder(),rnd=(n=9)=>[...crypto.getRandomValues(new Uint8Array(n))].map(x=>x.toString(36).padStart(2,"0")).join("");
 const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b))),un64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 function makeBus(onup){
@@ -271,7 +274,7 @@ const seal=async(a,o)=>{const i=crypto.getRandomValues(new Uint8Array(12));retur
 const unseal=async(a,m)=>JSON.parse(dec.decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:un64(m.i)},a,un64(m.d))));
 const topicOf=async c=>b64(await crypto.subtle.digest("SHA-256",enc.encode("ls6"+c))).replace(/[^A-Za-z0-9]/g,"").slice(0,16);
 const ABC="ABCDEFGHJKMNPQRSTUVWXYZ23456789",isCode=c=>typeof c==="string"&&/^[A-Z2-9]{5}$/.test(c),awake=()=>navigator.wakeLock?.request("screen").catch(()=>{});
-const NONET="No connection. Check this phone's internet and try again.",store=o=>{try{o?localStorage.setItem("ls-room10",JSON.stringify({...o,at:Date.now()})):localStorage.removeItem("ls-room10")}catch{}},stored=()=>{try{const s=JSON.parse(localStorage.getItem("ls-room10"));return s&&isCode(s.code)&&Date.now()-s.at<3*36e5?s:null}catch{return null}};
+const NONET="No connection. Check this phone's internet and try again.",store=o=>{try{o?localStorage.setItem("ls-room11",JSON.stringify({...o,at:Date.now()})):localStorage.removeItem("ls-room11")}catch{}},stored=()=>{try{const s=JSON.parse(localStorage.getItem("ls-room11"));return s&&isCode(s.code)&&Date.now()-s.at<3*36e5?s:null}catch{return null}};
 let net=null;
 function hang(){if(!net)return;const N=net;net=null;N.dead=true;(N.timers||[]).forEach(clearInterval);N.bus.end()}
 /* Host */
@@ -357,9 +360,9 @@ function draw(){
   /* Equal cards share one pile, so every card is always in sight */
   const piles=[];v.hand.forEach((x,i)=>{const p=piles.find(p=>p.k===x.k);p?p.c++:piles.push({...x,i,c:1})});if(sel>=0)sel=piles.find(p=>p.k===v.hand[sel].k).i;
   const had=held[v.me];if(!had||had.n!==v.n||had.len!==v.hand.length){const now={};piles.forEach(p=>now[p.k]=p.c);held[v.me]={n:v.n,len:v.hand.length,now,neu:new Set(had?piles.filter(p=>p.c>(had.now[p.k]||0)).map(p=>p.k):[])}}const newK=held[v.me].neu;const c=v.hand[sel],k=c&&C[c.k],wait=net?.move,names=a=>a.map(i=>v.P[i].name).join(" and ");
-  const h=v.fin?v.fin.w.length>1?`${names(v.fin.w)} tie!`:mode!=="local"&&v.fin.w[0]===v.me?"You win!":`${names(v.fin.w)} wins!`:m.out?"You're out!":q?q.can?"Block it?":q.p===v.me?"Wait…":`${v.P[q.p].name} plays ${C[q.k].n}`:on?v.danger?"Storm!":"Your turn":`${v.P[v.turn].name}'s turn`;
+  const h=v.fin?v.fin.w.length>1?`${names(v.fin.w)} tie!`:mode!=="local"&&v.fin.w[0]===v.me?"You win!":`${names(v.fin.w)} wins!`:m.out?"You're out!":q?q.can?q.n?"Block the Block?":"Block it?":q.n?q.by===v.me?"You blocked!":`${v.P[q.by].name} blocked!`:q.p===v.me?"Wait…":`${v.P[q.p].name} plays ${C[q.k].n}`:on?v.danger?"Storm!":"Your turn":`${v.P[v.turn].name}'s turn`;
   const plus=v.drawn>=6?4:v.drawn>=4?2:0,keep=v.pot?v.pot+plus:0;
-  const tip=q&&q.can?`<p>Use your <b>Block</b> to cancel the <b>${C[q.k].n}</b>${q.to===v.me?" aimed at you":""}?${clockBar(v,"wt")}</p>`:q&&q.p===v.me?"<p>Rivals have a few seconds to block your card.</p>":k?`<p><b>${k.n}.</b> ${k.d}${on&&!c.ok&&k.t==="Action"?` <b>${why(v,c.k)}</b>`:""}</p>${k.t==="Action"?`<button data-a="play" id="pl"${c.ok&&!wait?"":" disabled"}>Play</button>`:""}`:
+  const tip=q&&q.can&&q.n?`<p><b>${esc(v.P[q.by].name)}</b> played a Block. Use yours to ${q.n%2?`make the <b>${C[q.k].n}</b> work`:`stop the <b>${C[q.k].n}</b> again`}?${clockBar(v,"wt")}</p>`:q&&q.n&&!q.can?"<p>Someone may block the Block. Wait a few seconds.</p>":q&&q.can?`<p>Use your <b>Block</b> to cancel the <b>${C[q.k].n}</b>${q.to===v.me?" aimed at you":""}?${clockBar(v,"wt")}</p>`:q&&q.p===v.me?"<p>Rivals have a few seconds to block your card.</p>":k?`<p><b>${k.n}.</b> ${k.d}${on&&!c.ok&&k.t==="Action"?` <b>${why(v,c.k)}</b>`:""}</p>${k.t==="Action"?`<button data-a="play" id="pl"${c.ok&&!wait?"":" disabled"}>Play</button>`:""}`:
     `<p>${v.fin?"Thanks for playing!":on&&v.peek.length?`Next cards: <b>${v.peek.map(x=>C[x].n).join(", then ")}</b>`:on&&v.danger?"Your Lantern can block it. Without one, you lose a life and your gems at risk.":on&&need>0?`${v.drawn?"":"Start here: "}draw ${need===1?"a card":need+" cards"}. Tap your cards below to see what they do.`:on&&v.pot?`Keep your gems now, or draw again?${plus<4?` ${(plus?6:4)-v.drawn} more ${(plus?6:4)-v.drawn===1?"card":"cards"} for a +${plus?4:2} bonus.`:""}`:on?"No gems at risk. Draw again, or end your turn.":"Tap a card to see what it does. Send a reaction while you wait!"}</p>`;
   const act=v.fin?mode==="guest"?"<p class=\"mu\" style=\"margin:auto\">The host can start a new game.</p>":'<button data-a="again" id="b1">Play again</button>':
     q&&q.can?`<button data-a="block" id="b1"${wait?" disabled":""}>Block it</button><button class="s" data-a="pass" id="b2"${wait?" disabled":""}>Let it happen</button>`:
@@ -398,7 +401,7 @@ function move(m){sel=-1;if(mode==="guest"){net.do({...m,tid:V.tid});return draw(
 function think(G,p){const j=G.P[p],know=j.peek[0];if(G.danger)return{a:j.hand.includes("lantern")?"shield":"hit"};const need=goal(G.P.length)-j.pts,lim=Math.max(1,Math.min(j.light>1?5:3,need));
   const i=j.hand.findIndex(k=>canPlay(G,p,k)&&(k==="compass"?know==="storm":k==="raft"?G.pot>=4:k==="stop"?know==="storm"||G.min-G.drawn>1||j.light===1&&G.drawn===0:k==="spyglass"?G.pot>=2:true));if(i>=0){const k=j.hand[i],R=rivals(G,p,k).sort((a,b)=>G.P[b].pts-G.P[a].pts);return{a:"play",i,k,to:R[0]}}return G.drawn>=G.min&&(G.pot>=lim||know==="storm")?{a:"save"}:{a:"draw"}}
 /* The computer decides if it blocks; people have the time on the clock */
-const wantsBlock=(G,i)=>G.pend.to===i||G.pend.k==="raft"&&G.pot>=5||Math.random()<.2;
+const wantsBlock=(G,i)=>G.pend.n?(G.pend.n%2?G.pend.p===i:G.pend.to===i)?Math.random()<.75:Math.random()<.08:G.pend.to===i||G.pend.k==="raft"&&G.pot>=5||Math.random()<.2;
 let refId=0;function referee(){if(!G||!G.pend||G.fin){refId=0;return}if(refId===G.pend.id)return;const id=refId=G.pend.id;
   const go=(p,a)=>{if(G?.pend?.id===id&&(mode==="solo"||mode==="host")){act(G,p,{a});refresh()}};
   G.pend.ask.forEach(i=>{if(i&&(mode==="solo"||Date.now()-(net?.seats?.[i]?.last||0)>15000))setTimeout(()=>{if(G?.pend?.id===id)go(i,wantsBlock(G,i)?"block":"pass")},1300)})}
@@ -437,8 +440,8 @@ const HELP=[["Watch: 58 seconds",""],
 ["Action cards",rows(["stop","spyglass","compass","raft"])],
 ["Cards against rivals",rows(["wave","seagull","block"])+"<p>You can play up to 2 action cards per turn. Keep your Block for a rival's turn.</p>"],
 ["The deck",(()=>{const D=[2,3,4].map(deckOf),R=(n,f)=>`<tr><td>${n}</td>${D.map(d=>`<td>${f(d)}</td>`).join("")}</tr>`;return`<div class="dw"><table class="dt"><tr><th>Players</th><th>2</th><th>3</th><th>4</th></tr>${["storm","shell","pearl","anchor","lantern","block"].map(k=>R(C[k].n,d=>d.q[k])).join("")}${R("Action cards",d=>d.act)}${R("Cards at the start",d=>d.all)}</table><p>Everyone also starts with 1 Lantern and 2 action cards. The deck is shuffled once. Drawn cards don't come back, so count the Storms!</p></div>`})()],
-["Good to know",`<ol><li>Rivals can't see what you draw. Only Storms are shown to everyone.</li><li>When a Storm hits, the next player picks up half of the lost gems.</li><li>If you're alone in last place, you get a free action card each turn.</li><li>You have 12 seconds to use a Block. There are none when you share one phone.</li><li>You can hold as many cards as you like. Equal cards share one pile.</li></ol>`]];
-let hp=0;function help(i){hp=i;const d=$("dl");$("dt").textContent=HELP[i][0];if(i)$("pg").innerHTML=HELP[i][1];else{$("pg").innerHTML=`<video id="vi" controls playsinline preload="none" poster="how-to-play.jpg?v=16" width="720" height="1280" aria-label="How to play, a short narrated video with captions"><source src="how-to-play.mp4?v=16" type="video/mp4"></video>`;$("vi").querySelector("source").onerror=()=>hp===0&&d.open&&help(1)}
+["Good to know",`<ol><li>Rivals can't see what you draw. Only Storms are shown to everyone.</li><li>When a Storm hits, the next player picks up half of the lost gems.</li><li>If you're alone in last place, you get a free action card each turn.</li><li>You have 12 seconds to use a Block. A Block can be blocked too! There are none when you share one phone.</li><li>You can hold as many cards as you like. Equal cards share one pile.</li></ol>`]];
+let hp=0;function help(i){hp=i;const d=$("dl");$("dt").textContent=HELP[i][0];if(i)$("pg").innerHTML=HELP[i][1];else{$("pg").innerHTML=`<video id="vi" controls playsinline preload="none" poster="how-to-play.jpg?v=17" width="720" height="1280" aria-label="How to play, a short narrated video with captions"><source src="how-to-play.mp4?v=17" type="video/mp4"></video>`;$("vi").querySelector("source").onerror=()=>hp===0&&d.open&&help(1)}
   $("pn").textContent=`${i+1} of ${HELP.length}`;$("pb").disabled=!i;$("px").textContent=i===HELP.length-1?"Done":i?"Next":"Read the rules";if(!d.open)d.showModal()}
 $("pb").onclick=()=>help(hp-1);$("px").onclick=()=>hp===HELP.length-1?$("dl").close():help(hp+1);$("ce").onclick=()=>$("dl").close();$("dl").onclose=()=>{$("vi")?.pause();$("pg").innerHTML=""};
 /* Load the newest version by itself, but never in the middle of a game */
