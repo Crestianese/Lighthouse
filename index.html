@@ -64,7 +64,7 @@ dialog{background:var(--n2);color:var(--f);border:2px solid var(--n3);border-rad
 <script>
 "use strict";
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";"),clean=s=>String(s??"").replace(/\s+/g," ").trim().slice(0,14);
-const app=$("app");const VERSION=18;let G=null,V=null,mode="",seen=-1,me="",off="";try{me=localStorage.getItem("ls-name")||""}catch{}
+const app=$("app");const VERSION=19;let G=null,V=null,mode="",seen=-1,me="",off="";try{me=localStorage.getItem("ls-name")||""}catch{}
 const gem=(x,y,s,c,l,k)=>`<g transform="translate(${x} ${y}) scale(${s/20})"><path d="M-12-17h24l10 12L0 19-22-5z" fill="${c}"/><path d="M-12-17l5 12h14l5-12z" fill="${l}"/><path d="M-22-5h15L0 19zM22-5H7L0 19z" fill="${k}"/><path d="M-9-14h8" stroke="#fff" stroke-width="2.500" stroke-linecap="round"/></g>`;
 const C={
 storm:{n:"Storm",t:"Danger",c:"#4b3f72",d:"You lose 1 life and your gems at risk."},
@@ -75,7 +75,7 @@ lantern:{n:"Lantern",t:"Shield",c:"#23756a",d:"Keep it. It blocks one Storm."},
 spyglass:{n:"Spyglass",t:"Action",c:"#2b5d8a",d:"See the next 2 cards in secret."},
 compass:{n:"Compass",t:"Action",c:"#8c4a2f",d:"Send the next card to the bottom of the deck."},
 seagull:{n:"Seagull",t:"Action",c:"#4d6b7a",d:"Steal a random card from a rival."},
-wave:{n:"Wave",t:"Action",c:"#17697a",d:"A rival must draw 1 extra card on their next turn."},
+wave:{n:"Wave",t:"Action",c:"#17697a",d:"A rival must draw 2 extra cards on their next turn."},
 stop:{n:"Anchor",t:"Action",c:"#3d4a78",d:"End your turn now without drawing. Gems at risk become safe."},
 block:{n:"Block",t:"Shield",c:"#5a4632",d:"Cancel a rival's action card, or a rival's Block, right after they play it."},
 raft:{n:"Raft",t:"Action",c:"#2c5a4a",d:"Make half of your gems at risk safe, and keep playing."}};
@@ -171,7 +171,7 @@ function fire(G,{p,k,to,n}){
     if(k==="spyglass"){j.peek=G.d.slice(0,2);say(G,p,"You looked ahead.",`${N} used a Spyglass.`)}
     if(k==="compass"){G.d.push(G.d.shift());j.peek.shift();say(G,p,"The next card went to the bottom.",`${N} used a Compass.`)}
     if(k==="raft"){const b=Math.ceil(G.pot/2);j.pts+=b;G.pot-=b;say(G,p,`${gm(b)} safe! You can keep drawing.`,`${N} made ${gm(b)} safe with a Raft.`);reach(G,j)}
-    if(k==="wave"){r.extra++;say(G,p,`${r.name} must draw 1 extra card.`,`${N} sent a Wave at ${r.name}.`);r.note=`${N} sent you a Wave! Draw at least ${1+r.extra} cards.`}
+    if(k==="wave"){r.extra+=2;say(G,p,`${r.name} must draw 2 extra cards.`,`${N} sent a Wave at ${r.name}.`);r.note=`${N} sent you a Wave! Draw at least ${1+r.extra} cards.`}
     if(k==="seagull"&&r.hand.length){const x=r.hand.splice(Math.floor(Math.random()*r.hand.length),1)[0];j.hand.push(x);say(G,p,`You stole a ${C[x].n}.`,`${N} stole a card from ${r.name}.`);r.note=`${N} stole your ${C[x].n}.`}
   }
 }
@@ -232,7 +232,7 @@ function versus(P){const n=P.length;
 function confetti(){if(calm())return;const c=document.createElement("canvas"),w=c.width=innerWidth,h=c.height=innerHeight,x=c.getContext("2d"),t0=performance.now();c.className="cf";fx.append(c);
   const B=Array.from({length:130},(_,i)=>({x:w*(i%2?.05:.95),y:h*.75,u:(i%2?1:-1)*(1+Math.random()*7)*w/420,v:-(7+Math.random()*13)*h/800,r:Math.random()*6,s:5+Math.random()*8,c:[...COL,"#fff"][i%5],d:Math.random()*500}));
   (function f(now){if(!c.isConnected)return;const t=now-t0;x.clearRect(0,0,w,h);for(const b of B){if(t<b.d)continue;b.x+=b.u;b.y+=b.v;b.v+=.3*h/800;b.u*=.985;b.r+=.12;x.save();x.translate(b.x,b.y);x.rotate(b.r);x.scale(1,Math.cos(b.r*2));x.fillStyle=b.c;x.fillRect(-b.s/2,-b.s/2,b.s,b.s*.6);x.restore()}requestAnimationFrame(f)})(t0)}
-const TXT={wave:"Draw 1 more!",seagull:"Card stolen!",spyglass:"Peek!",compass:"New course!",oil:"+1 life!",stop:"Turn over!",raft:"Half is safe!"};
+const TXT={wave:"Draw 2 more!",seagull:"Card stolen!",spyglass:"Peek!",compass:"New course!",oil:"+1 life!",stop:"Turn over!",raft:"Half is safe!"};
 function play(ev,P,v){
   if(!ev||ev.id===lastEv)return;const first=lastEv===null;lastEv=ev.id;if(first&&ev.t!=="start")return;
   const N=i=>esc(P[i].name),me=v?.me,k=ev.k;
@@ -451,7 +451,7 @@ const HELP=[["Watch: 59 seconds",""],
 ["Cards against rivals",rows(["wave","seagull","block"])+"<p>You can play up to 2 action cards per turn. Keep your Block for a rival's turn.</p>"],
 ["The deck",(()=>{const D=[2,3,4,5,6].map(deckOf),R=(n,f)=>`<tr><td>${n}</td>${D.map(d=>`<td>${f(d)}</td>`).join("")}</tr>`;return`<div class="dw"><table class="dt"><tr><th>Players</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th></tr>${["storm","shell","pearl","anchor","lantern","block"].map(k=>R(C[k].n,d=>d.q[k])).join("")}${R("Action cards",d=>d.act)}${R("Cards at the start",d=>d.all)}</table><p>Everyone also starts with 1 Lantern and 2 action cards. The deck is shuffled once. Drawn cards don't come back, so count the Storms!</p></div>`})()],
 ["Good to know",`<ol><li>Rivals can't see what you draw. Only Storms are shown to everyone.</li><li>When a Storm hits, the next player picks up half of the lost gems.</li><li>If you're alone in last place, you get a free action card each turn.</li><li>You have 12 seconds to use a Block. A Block can be blocked too! There are none when you share one phone.</li><li>You can hold as many cards as you like. Equal cards share one pile.</li></ol>`]];
-let hp=0;function help(i){hp=i;const d=$("dl");$("dt").textContent=HELP[i][0];if(i)$("pg").innerHTML=HELP[i][1];else{$("pg").innerHTML=`<video id="vi" controls playsinline preload="none" poster="how-to-play.jpg?v=18" width="720" height="1280" aria-label="How to play, a short narrated video with captions"><source src="how-to-play.mp4?v=18" type="video/mp4"></video>`;$("vi").querySelector("source").onerror=()=>hp===0&&d.open&&help(1)}
+let hp=0;function help(i){hp=i;const d=$("dl");$("dt").textContent=HELP[i][0];if(i)$("pg").innerHTML=HELP[i][1];else{$("pg").innerHTML=`<video id="vi" controls playsinline preload="none" poster="how-to-play.jpg?v=19" width="720" height="1280" aria-label="How to play, a short narrated video with captions"><source src="how-to-play.mp4?v=19" type="video/mp4"></video>`;$("vi").querySelector("source").onerror=()=>hp===0&&d.open&&help(1)}
   $("pn").textContent=`${i+1} of ${HELP.length}`;$("pb").disabled=!i;$("px").textContent=i===HELP.length-1?"Done":i?"Next":"Read the rules";if(!d.open)d.showModal()}
 $("pb").onclick=()=>help(hp-1);$("px").onclick=()=>hp===HELP.length-1?$("dl").close():help(hp+1);$("ce").onclick=()=>$("dl").close();$("dl").onclose=()=>{$("vi")?.pause();$("pg").innerHTML=""};
 /* Load the newest version by itself, but never in the middle of a game */

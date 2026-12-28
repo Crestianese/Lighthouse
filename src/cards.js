@@ -8,7 +8,7 @@ lantern:{n:"Lantern",t:"Shield",c:"#23756a",d:"Keep it. It blocks one Storm."},
 spyglass:{n:"Spyglass",t:"Action",c:"#2b5d8a",d:"See the next 2 cards in secret."},
 compass:{n:"Compass",t:"Action",c:"#8c4a2f",d:"Send the next card to the bottom of the deck."},
 seagull:{n:"Seagull",t:"Action",c:"#4d6b7a",d:"Steal a random card from a rival."},
-wave:{n:"Wave",t:"Action",c:"#17697a",d:"A rival must draw 1 extra card on their next turn."},
+wave:{n:"Wave",t:"Action",c:"#17697a",d:"A rival must draw 2 extra cards on their next turn."},
 stop:{n:"Anchor",t:"Action",c:"#3d4a78",d:"End your turn now without drawing. Gems at risk become safe."},
 block:{n:"Block",t:"Shield",c:"#5a4632",d:"Cancel a rival's action card, or a rival's Block, right after they play it."},
 raft:{n:"Raft",t:"Action",c:"#2c5a4a",d:"Make half of your gems at risk safe, and keep playing."}};

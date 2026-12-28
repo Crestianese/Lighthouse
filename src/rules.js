@@ -64,7 +64,7 @@ function fire(G,{p,k,to,n}){
     if(k==="spyglass"){j.peek=G.d.slice(0,2);say(G,p,"You looked ahead.",`${N} used a Spyglass.`)}
     if(k==="compass"){G.d.push(G.d.shift());j.peek.shift();say(G,p,"The next card went to the bottom.",`${N} used a Compass.`)}
     if(k==="raft"){const b=Math.ceil(G.pot/2);j.pts+=b;G.pot-=b;say(G,p,`${gm(b)} safe! You can keep drawing.`,`${N} made ${gm(b)} safe with a Raft.`);reach(G,j)}
-    if(k==="wave"){r.extra++;say(G,p,`${r.name} must draw 1 extra card.`,`${N} sent a Wave at ${r.name}.`);r.note=`${N} sent you a Wave! Draw at least ${1+r.extra} cards.`}
+    if(k==="wave"){r.extra+=2;say(G,p,`${r.name} must draw 2 extra cards.`,`${N} sent a Wave at ${r.name}.`);r.note=`${N} sent you a Wave! Draw at least ${1+r.extra} cards.`}
     if(k==="seagull"&&r.hand.length){const x=r.hand.splice(Math.floor(Math.random()*r.hand.length),1)[0];j.hand.push(x);say(G,p,`You stole a ${C[x].n}.`,`${N} stole a card from ${r.name}.`);r.note=`${N} stole your ${C[x].n}.`}
   }
 }

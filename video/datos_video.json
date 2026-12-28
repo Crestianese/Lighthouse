@@ -41,7 +41,7 @@
   "spyglass": "Spyglass: See the next 2 cards in secret.",
   "compass": "Compass: Send the next card to the bottom of the deck.",
   "seagull": "Seagull: Steal a random card from a rival.",
-  "wave": "Wave: A rival must draw 1 extra card on their next turn.",
+  "wave": "Wave: A rival must draw 2 extra cards on their next turn.",
   "stop": "Anchor: End your turn now without drawing. Gems at risk become safe.",
   "block": "Block: Cancel a rival's action card, or a rival's Block, right after they play it.",
   "raft": "Raft: Make half of your gems at risk safe, and keep playing."

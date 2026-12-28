@@ -25,6 +25,6 @@ with browser() as b:
         D,_=room(['Ana','Ben']);a,B=D
         def setup(js):a.evaluate('()=>{G.pend=null;G.danger=false;G.plays=0;G.min=1;G.drawn=0;G.pot=0;'+js+';clk=null;refresh()}');B.wait_for_timeout(250)
         setup('G.turn=1;G.d.unshift("shell")');a.wait_for_function('G.drawn===1',timeout=12000);ok('time out: a card is drawn',True);a.wait_for_function('G.turn===0',timeout=9000);ok('time out again: gems are kept',a.evaluate('G.P[1].pts')==1)
-        setup('G.turn=0;G.P[1].hand=["block"];G.P[0].hand=["wave","block"]');a.evaluate('move({a:"play",i:0,k:"wave",to:1})');B.click('[data-a=block]');a.click('[data-a=block]');B.wait_for_function('!V.pend&&!net.move');ok('Block a Block between phones',a.evaluate('G.P[1].extra')==1)
+        setup('G.turn=0;G.P[1].hand=["block"];G.P[0].hand=["wave","block"]');a.evaluate('move({a:"play",i:0,k:"wave",to:1})');B.click('[data-a=block]');a.click('[data-a=block]');B.wait_for_function('!V.pend&&!net.move');ok('Block a Block between phones',a.evaluate('G.P[1].extra')==2)
         i=dev('Ida',UA);i.click('[data-a=solo]');i.wait_for_timeout(300);i.evaluate("window.old=AC;Object.defineProperty(document,'visibilityState',{get:()=>window.hid?'hidden':'visible',configurable:true});hid=true;document.dispatchEvent(new Event('visibilitychange'));hid=false;document.dispatchEvent(new Event('visibilitychange'))");i.evaluate('fx.innerHTML="";fx.className=""');i.tap('.i h2');i.wait_for_timeout(400);ok('iPhone: sound is back after leaving',i.evaluate('AC!==old&&AC.state==="running"'))
 done()

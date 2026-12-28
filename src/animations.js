@@ -7,7 +7,7 @@ function versus(P){const n=P.length;
 function confetti(){if(calm())return;const c=document.createElement("canvas"),w=c.width=innerWidth,h=c.height=innerHeight,x=c.getContext("2d"),t0=performance.now();c.className="cf";fx.append(c);
   const B=Array.from({length:130},(_,i)=>({x:w*(i%2?.05:.95),y:h*.75,u:(i%2?1:-1)*(1+Math.random()*7)*w/420,v:-(7+Math.random()*13)*h/800,r:Math.random()*6,s:5+Math.random()*8,c:[...COL,"#fff"][i%5],d:Math.random()*500}));
   (function f(now){if(!c.isConnected)return;const t=now-t0;x.clearRect(0,0,w,h);for(const b of B){if(t<b.d)continue;b.x+=b.u;b.y+=b.v;b.v+=.3*h/800;b.u*=.985;b.r+=.12;x.save();x.translate(b.x,b.y);x.rotate(b.r);x.scale(1,Math.cos(b.r*2));x.fillStyle=b.c;x.fillRect(-b.s/2,-b.s/2,b.s,b.s*.6);x.restore()}requestAnimationFrame(f)})(t0)}
-const TXT={wave:"Draw 1 more!",seagull:"Card stolen!",spyglass:"Peek!",compass:"New course!",oil:"+1 life!",stop:"Turn over!",raft:"Half is safe!"};
+const TXT={wave:"Draw 2 more!",seagull:"Card stolen!",spyglass:"Peek!",compass:"New course!",oil:"+1 life!",stop:"Turn over!",raft:"Half is safe!"};
 function play(ev,P,v){
   if(!ev||ev.id===lastEv)return;const first=lastEv===null;lastEv=ev.id;if(first&&ev.t!=="start")return;
   const N=i=>esc(P[i].name),me=v?.me,k=ev.k;
