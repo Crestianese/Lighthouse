@@ -54,7 +54,7 @@ dialog{background:var(--n2);color:var(--f);border:2px solid var(--n3);border-rad
 <script>
 "use strict";
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";"),clean=s=>String(s??"").replace(/\s+/g," ").trim().slice(0,14);
-const app=$("app");let G=null,V=null,mode="",seen=-1,me="",off="";try{me=localStorage.getItem("ls-name")||""}catch{}
+const app=$("app");const VERSION=8;let G=null,V=null,mode="",seen=-1,me="",off="";try{me=localStorage.getItem("ls-name")||""}catch{}
 const gem=(x,y,s,c,l,k)=>`<g transform="translate(${x} ${y}) scale(${s/20})"><path d="M-12-17h24l10 12L0 19-22-5z" fill="${c}"/><path d="M-12-17l5 12h14l5-12z" fill="${l}"/><path d="M-22-5h15L0 19zM22-5H7L0 19z" fill="${k}"/><path d="M-9-14h8" stroke="#fff" stroke-width="2.500" stroke-linecap="round"/></g>`;
 const C={
 storm:{n:"Storm",t:"Danger",c:"#4b3f72",d:"You lose 1 life and your gems at risk."},
@@ -66,7 +66,6 @@ spyglass:{n:"Spyglass",t:"Action",c:"#2b5d8a",d:"See the next 2 cards in secret.
 compass:{n:"Compass",t:"Action",c:"#8c4a2f",d:"Send the next card to the bottom of the deck."},
 seagull:{n:"Seagull",t:"Action",c:"#4d6b7a",d:"Steal a random card from a rival."},
 wave:{n:"Wave",t:"Action",c:"#17697a",d:"A rival must draw 1 extra card on their next turn."},
-oil:{n:"Life Ring",t:"Action",c:"#7a3b4e",d:"Get 1 life back. The most you can have is 3."},
 raft:{n:"Raft",t:"Action",c:"#2c5a4a",d:"Make half of your gems at risk safe, and keep playing."}};
 const RAFT='<circle cx="100" cy="80" r="66" fill="#3f8069"/><circle cx="146" cy="44" r="15" fill="#ffc93c"/><path d="M97 26h7v92h-7z" fill="#7a4a24"/><path d="M106 32c30 10 42 34 44 66h-44z" fill="#e4f4f1"/><path d="M106 60c18 0 32 4 40 12l3 13c-12-6-26-8-43-8z" fill="#ff7a59"/><path d="M95 40 62 98h33z" fill="#cfe6e0"/><path d="M104 24l16 6-16 7z" fill="#ffc93c"/><g fill="#b9773a" stroke="#7a4a24" stroke-width="3"><rect x="38" y="116" width="126" height="13" rx="6.500"/><rect x="32" y="128" width="138" height="14" rx="7"/></g><path d="M66 114v30M136 114v30" stroke="#f0d9a8" stroke-width="5"/><rect x="52" y="96" width="28" height="21" rx="3" fill="#8a6410"/><path d="M52 105h28" stroke="#ffc93c" stroke-width="4"/>'+'<path d="M0 142q12-10 25 0t25 0 25 0 25 0 25 0 25 0 25 0 25 0V190H0z" fill="#0d1f33" opacity=".55"/>';
 const mar='<path d="M0 142q12-10 25 0t25 0 25 0 25 0 25 0 25 0 25 0 25 0V190H0z" fill="#0d1f33" opacity=".55"/>';
@@ -90,13 +89,12 @@ const card=k=>marco(C[k].c,`<svg x="9" y="16" width="182" height="180" viewBox="
 ART.shell='<circle cx="100" cy="86" r="66" fill="#2a8f9c"/>'+gem(100,90,46,"#4fc3c7","#a5efec","#258594");
 ART.pearl='<circle cx="100" cy="86" r="66" fill="#c2557a"/>'+gem(70,76,32,"#ff8fb0","#ffd0de","#d65f86")+gem(130,104,32,"#ff8fb0","#ffd0de","#d65f86");
 ART.anchor='<circle cx="100" cy="86" r="66" fill="#b5871d"/>'+gem(100,54,28,"#ffc93c","#ffeaa6","#d99a12")+gem(65,112,28,"#ffc93c","#ffeaa6","#d99a12")+gem(135,112,28,"#ffc93c","#ffeaa6","#d99a12");
-ART.oil='<circle cx="100" cy="86" r="66" fill="#a3546a"/><circle cx="100" cy="86" r="39" fill="none" stroke="#fff" stroke-width="26"/><g fill="none" stroke="#ff6b4a" stroke-width="26"><path d="M83 51a39 39 0 0 1 34 0M135 69a39 39 0 0 1 0 34M117 121a39 39 0 0 1-34 0M65 103a39 39 0 0 1 0-34"/></g><path d="M100 104C76 88 86 70 100 80c14-10 24 8 0 24z" fill="#ff6b6b"/><circle cx="100" cy="86" r="53" fill="none" stroke="#f0d9a8" stroke-width="3" stroke-dasharray="26 16"/>';
 
 const gm=n=>`${n} gem${n===1?"":"s"}`;
 /* ---------- Rules ---------- */
 const HAND=6,PLAYS=2,bold=n=>n>=6?4:n>=4?2:0,goal=n=>n===2?20:n===3?18:15;
-const DECK=n=>n===2?{storm:8,shell:12,pearl:10,anchor:6,lantern:4,spyglass:5,compass:4,seagull:4,wave:4,oil:4,raft:3}
-  :{storm:11,shell:18,pearl:15,anchor:9,lantern:n+3,spyglass:5,compass:4,seagull:6,wave:6,oil:4,raft:4};
+const DECK=n=>n===2?{storm:8,shell:12,pearl:10,anchor:6,lantern:4,spyglass:6,compass:5,seagull:4,wave:4,raft:5}
+  :{storm:11,shell:18,pearl:15,anchor:9,lantern:n+3,spyglass:6,compass:5,seagull:6,wave:6,raft:6};
 let EV=Date.now()%1e9;const event=(G,t,o)=>G.ev={id:++EV,t,...o};
 const mix=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 function newGame(names){
@@ -116,7 +114,7 @@ function next(G){G.P[G.turn].peek=[];const gift=G.gift;G.gift=0;let round=false;
 function bank(G){const j=G.P[G.turn],b=G.pot+(G.pot?bold(G.drawn):0);j.pts+=b;G.pot=0;return b}
 function end(G,w,why){G.fin={w,why};G.danger=false;event(G,"win",{w})}
 const rivals=(G,p,k)=>alive(G).filter(i=>i!==p&&(k!=="seagull"||G.P[i].hand.length));
-const canPlay=(G,p,k)=>!G.fin&&!G.danger&&G.turn===p&&G.plays<PLAYS&&C[k].t==="Action"&&!(k==="oil"&&G.P[p].light>2)&&!(k==="seagull"&&!rivals(G,p,k).length)&&!(k==="compass"&&G.d.length<2)&&!(k==="raft"&&G.pot<2);
+const canPlay=(G,p,k)=>!G.fin&&!G.danger&&G.turn===p&&G.plays<PLAYS&&C[k].t==="Action"&&!(k==="seagull"&&!rivals(G,p,k).length)&&!(k==="compass"&&G.d.length<2)&&!(k==="raft"&&G.pot<2);
 function act(G,p,m){
   if(G.fin||p!==G.turn||!m)return;const j=G.P[p],N=j.name;
   if(m.a==="draw"&&!G.danger){
@@ -142,7 +140,6 @@ function act(G,p,m){
     j.hand.splice(m.i,1);G.plays++;G.n++;event(G,"play",{p,k,to:need?m.to:null});G.last=k;G.hid=-1;
     if(k==="spyglass"){j.peek=G.d.slice(0,2);say(G,p,"You looked ahead.",`${N} used a Spyglass.`)}
     if(k==="compass"){G.d.push(G.d.shift());j.peek.shift();say(G,p,"The next card went to the bottom.",`${N} used a Compass.`)}
-    if(k==="oil"){j.light++;say(G,p,"You got 1 life back.",`${N} got 1 life back.`)}
     if(k==="raft"){const b=Math.ceil(G.pot/2);j.pts+=b;G.pot-=b;say(G,p,`${gm(b)} safe! You can keep drawing.`,`${N} made ${gm(b)} safe with a Raft.`);reach(G,j)}
     if(k==="wave"){r.extra++;say(G,p,`${r.name} must draw 1 extra card.`,`${N} sent a Wave at ${r.name}.`);r.note=`${N} sent you a Wave! Draw at least ${1+r.extra} cards.`}
     if(k==="seagull"){const x=r.hand.splice(Math.floor(Math.random()*r.hand.length),1)[0];j.hand.push(x);say(G,p,`You stole a ${C[x].n}.`,`${N} stole a card from ${r.name}.`);r.note=`${N} stole your ${C[x].n}.`}
@@ -222,7 +219,7 @@ document.addEventListener("visibilitychange",()=>{if(!AC)return;document.visibil
 /* ---------- Messages between phones ----------
    Phones talk through public MQTT servers, all at once, so one can fail.
    Everything about a game is encrypted between the host and each player. */
-const BROKERS=window.BROKERS||["wss://broker.emqx.io:8084/mqtt","wss://test.mosquitto.org:8081/mqtt","wss://broker.hivemq.com:8884/mqtt"],PFX="lighthouse-storm/v6/";
+const BROKERS=window.BROKERS||["wss://broker.emqx.io:8084/mqtt","wss://test.mosquitto.org:8081/mqtt","wss://broker.hivemq.com:8884/mqtt"],PFX="lighthouse-storm/v7/";
 const enc=new TextEncoder(),dec=new TextDecoder(),rnd=(n=9)=>[...crypto.getRandomValues(new Uint8Array(n))].map(x=>x.toString(36).padStart(2,"0")).join("");
 const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b))),un64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 function makeBus(onup){
@@ -248,7 +245,7 @@ const seal=async(a,o)=>{const i=crypto.getRandomValues(new Uint8Array(12));retur
 const unseal=async(a,m)=>JSON.parse(dec.decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:un64(m.i)},a,un64(m.d))));
 const topicOf=async c=>b64(await crypto.subtle.digest("SHA-256",enc.encode("ls6"+c))).replace(/[^A-Za-z0-9]/g,"").slice(0,16);
 const ABC="ABCDEFGHJKMNPQRSTUVWXYZ23456789",isCode=c=>typeof c==="string"&&/^[A-Z2-9]{5}$/.test(c),awake=()=>navigator.wakeLock?.request("screen").catch(()=>{});
-const NONET="No connection. Check this phone's internet and try again.",store=o=>{try{o?localStorage.setItem("ls-room6",JSON.stringify({...o,at:Date.now()})):localStorage.removeItem("ls-room6")}catch{}},stored=()=>{try{const s=JSON.parse(localStorage.getItem("ls-room6"));return s&&isCode(s.code)&&Date.now()-s.at<3*36e5?s:null}catch{return null}};
+const NONET="No connection. Check this phone's internet and try again.",store=o=>{try{o?localStorage.setItem("ls-room7",JSON.stringify({...o,at:Date.now()})):localStorage.removeItem("ls-room7")}catch{}},stored=()=>{try{const s=JSON.parse(localStorage.getItem("ls-room7"));return s&&isCode(s.code)&&Date.now()-s.at<3*36e5?s:null}catch{return null}};
 let net=null;
 function hang(){if(!net)return;const N=net;net=null;N.dead=true;(N.timers||[]).forEach(clearInterval);N.bus.end()}
 /* Host */
@@ -310,7 +307,7 @@ const wipe=()=>{emoOn=false;lastEv=null;wasOn=false;sel=-1;clearTimeout(fxT);cle
 function home(err=""){
   if(net?.role==="host"&&net.push)net.tell({t:"end"});if(net?.role==="guest"&&net.say)net.say({a:"bye"});const N=net;net=null;if(N){N.dead=N.role!=="host"&&N.role!=="guest";N.timers.forEach(clearInterval);setTimeout(()=>{N.dead=true},400);N.bus.end()}
   G=V=null;mode="";off="";wipe();const s=stored(),h=/^#[A-Z0-9]{5}$/i.test(location.hash)?location.hash.slice(1).toUpperCase():"";
-  app.innerHTML=`<div class="st wide"><div class="crew">${[0,1,2,3].map(i=>who(i)).join("")}</div><div><h1>Lighthouse Storm</h1><p class="mu" style="text-align:center;margin-top:6px">Grab gems. Stop before the storm!</p></div>${nameBox()}
+  app.innerHTML=`<div class="st wide"><div class="crew">${[0,1,2,3].map(i=>who(i)).join("")}</div><div><h1>Lighthouse Storm</h1><p class="mu" style="text-align:center;margin-top:6px">Grab gems. Stop before the storm! <span style="white-space:nowrap">Version ${VERSION}</span></p></div>${nameBox()}
   <p class="er fu" role="alert">${esc(err)}</p>${h?`<button class="big fu" data-a="go" data-c="${h}">Join room ${h}</button>`:s?`<button class="fu" data-a="resume">Return to room ${s.code}</button>`:""}
   <div class="two big fu"><button data-a="rooms">Find a room</button><button data-a="make">Create a room</button><button class="s" data-a="solo">Play the computer</button><button class="s" data-a="local">Share one phone</button></div><button class="s fu" data-a="help">How to play</button></div>`;
 }
@@ -345,7 +342,7 @@ function draw(){
   <div class="hand${v.hand.length>5?" many":""}">${v.hand.map((x,i)=>`<button data-a="sel" data-i="${i}" id="h${i}" class="${i===sel?"sel":""}${on&&!x.ok&&C[x.k].t==="Action"?" dim":""}" style="background:${C[x.k].c}" aria-pressed="${i===sel}" aria-label="${C[x.k].n}: ${C[x.k].d}"><svg viewBox="0 0 200 190" aria-hidden="true">${ART[x.k]}</svg><span>${C[x.k].n}</span></button>`).join("")||`<p>${m.out?"You can still watch and send reactions.":"No cards in your hand"}</p>`}</div></div>`;
   const e=f&&$(f);if(e&&!e.disabled)e.focus({preventScroll:true});bars(v);play(v.ev,v.P,v);if(!v.fin&&on&&!wasOn)emoOn=false;if(on&&!wasOn&&mode!=="local"&&!["start","win"].includes(v.ev.t))setTimeout(()=>snd("turn"),500);wasOn=on;
 }
-const why=(v,k)=>v.danger?"Not during a Storm.":v.plays>=PLAYS?"You already played 2 cards.":k==="oil"?"Your lives are full.":k==="raft"?"You need 2 gems at risk.":k==="seagull"?"Rivals have no cards.":"";
+const why=(v,k)=>v.danger?"Not during a Storm.":v.plays>=PLAYS?"You already played 2 cards.":k==="raft"?"You need 2 gems at risk.":k==="seagull"?"Rivals have no cards.":"";
 /* ---------- Moves ---------- */
 function refresh(){if(mode==="local"){V=viewOf(G,G.turn);draw()}else if(mode==="solo"||mode==="host"){V=viewOf(G,0);draw();if(mode==="host")net.push?.();robots()}}
 function move(m){sel=-1;if(mode==="guest"){net.do(m);return draw()}const was=G.turn;act(G,mode==="local"?G.turn:0,m);if(mode==="local"&&G.turn!==was&&!G.fin)cover();else refresh()}
@@ -382,13 +379,16 @@ const rows=a=>`<div class="cl">${a.map(k=>`${card(k)}<span><b>${C[k].n}.</b> ${C
 const HELP=[["Watch: 44 seconds",""],
 ["The goal",`<div class="fig">${card("shell")}${card("pearl")}${card("anchor")}</div><p>Collect gems. The first to reach the goal starts the last round, and then <b>the most gems wins</b>. You also win if all your rivals run out of lives.</p><p>2 players: 20 gems<br>3 players: 18 gems<br>4 players: 15 gems</p>`],
 ["Your turn",`<ol><li><b>Draw a card.</b> Gems you draw are <b>at risk</b>.</li><li><b>Choose:</b> draw again for more gems, or press <b>Keep</b> to make them <b>safe</b>. Keeping ends your turn.</li><li>Play up to 2 action cards whenever you like in your turn.</li><li><b>Bonus:</b> draw 4 cards before you keep for +2 gems, or 6 cards for +4.</li></ol>`],
-["Storms",`<div class="fig">${card("storm")}${card("lantern")}</div><p>A Storm ends your turn. You lose <b>1 life</b> and <b>all your gems at risk</b>. Safe gems stay safe.</p><p>A <b>Lantern</b> blocks one Storm.</p><p>You have 3 lives. <b>Lose all 3 and you're out of the game.</b></p>`],
-["Action cards",rows(["spyglass","compass","seagull","wave","oil","raft"])],
+["Storms",`<div class="fig">${card("storm")}${card("lantern")}</div><p>A Storm ends your turn. You lose <b>1 life</b> and <b>all your gems at risk</b>. Safe gems stay safe.</p><p>A <b>Lantern</b> blocks one Storm.</p><p>You have <b>3 lives, and you can't get them back.</b> Lose all 3 and you're out of the game.</p>`],
+["Action cards",rows(["spyglass","compass","seagull","wave","raft"])],
 ["The deck",(()=>{const D=[2,3,4].map(deckOf),R=(n,f)=>`<tr><td>${n}</td>${D.map(d=>`<td>${f(d)}</td>`).join("")}</tr>`;return`<div class="dw"><table class="dt"><tr><th>Players</th><th>2</th><th>3</th><th>4</th></tr>${["storm","shell","pearl","anchor","lantern"].map(k=>R(C[k].n,d=>d.q[k])).join("")}${R("Action cards",d=>d.act)}${R("Cards at the start",d=>d.all)}</table><p>Everyone also starts with 1 Lantern and 2 action cards. The deck is shuffled once. Drawn cards don't come back, so count the Storms!</p></div>`})()],
 ["Good to know",`<ol><li>Rivals can't see what you draw. Only Storms are shown to everyone.</li><li>When a Storm hits, the next player picks up half of the lost gems.</li><li>If you're alone in last place, you get a free action card each turn.</li><li>You can hold 6 cards.</li></ol>`]];
 let hp=0;function help(i){hp=i;const d=$("dl");$("dt").textContent=HELP[i][0];if(i)$("pg").innerHTML=HELP[i][1];else{$("pg").innerHTML=`<video id="vi" controls playsinline preload="none" poster="how-to-play.jpg?v=6" width="720" height="1280" aria-label="How to play, a short narrated video with captions"><source src="how-to-play.mp4?v=6" type="video/mp4"></video>`;$("vi").querySelector("source").onerror=()=>hp===0&&d.open&&help(1)}
   $("pn").textContent=`${i+1} of ${HELP.length}`;$("pb").disabled=!i;$("px").textContent=i===HELP.length-1?"Done":i?"Next":"Read the rules";if(!d.open)d.showModal()}
 $("pb").onclick=()=>help(hp-1);$("px").onclick=()=>hp===HELP.length-1?$("dl").close():help(hp+1);$("ce").onclick=()=>$("dl").close();$("dl").onclose=()=>{$("vi")?.pause();$("pg").innerHTML=""};
+/* Load the newest version by itself, but never in the middle of a game */
+async function update(){if(location.protocol!=="https:"&&!window.TESTUP||mode)return;try{const v=(await(await fetch("version.txt?t="+Date.now(),{cache:"no-store"})).text()).trim();if(/^\d+$/.test(v)&&+v>VERSION&&!mode&&!new URLSearchParams(location.search).has("v"+v))location.replace(location.pathname+"?v"+v+location.hash)}catch{}}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")update()});setInterval(update,60000);
 if("serviceWorker"in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
-home();
+home();update();
 </script></body></html>
