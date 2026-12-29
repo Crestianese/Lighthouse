@@ -1,7 +1,7 @@
 /* ---------- Rules ---------- */
 const HAND=99,PLAYS=2,bold=n=>n>=6?4:n>=4?2:0,goal=n=>[30,25,22,20,18][n-2];
 /* Cards for 2, 3, 4, 5 and 6 players. The share of each card is the same, with about 1 Storm in every 7 or 8 cards */
-const MAX=6,KIND=["storm","shell","pearl","anchor","lantern","block","stop","spyglass","compass","seagull","wave","raft"],COUNT=[[8,12,10,6,4,4,3,4,3,3,4,3],[11,16,14,8,6,5,4,6,4,4,6,4],[12,18,15,9,6,6,5,6,5,5,6,5],[14,21,17,10,7,7,6,8,6,6,7,6],[16,24,20,12,8,8,7,9,7,6,9,6]];
+const MAX=6,KIND=["storm","shell","pearl","anchor","lantern","block","stop","spyglass","compass","seagull","wave","raft"],COUNT=[[8,12,10,6,2,4,3,4,4,4,4,3],[11,16,14,8,2,5,5,6,5,6,6,4],[12,18,15,9,2,6,6,6,6,7,6,5],[14,21,17,10,2,7,7,8,8,8,7,6],[16,24,20,12,3,8,8,9,9,8,9,6]];
 const DECK=(n,b=true)=>{const q=Object.fromEntries(KIND.map((k,i)=>[k,COUNT[n-2][i]]));if(!b){["spyglass","compass","raft"].forEach((k,i)=>q[k]+=Math.floor((q.block+2-i)/3));q.block=0}return q};
 let EV=Date.now()%1e9;const event=(G,t,o)=>G.ev={id:++EV,t,...o};
 const mix=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -69,9 +69,11 @@ function fire(G,{p,k,to,n}){
   }
 }
 function reach(G,j){if(j.pts>=goal(G.P.length)&&!G.final){G.final=true;G.pub+=" Last round!";G.P.forEach(x=>x.note+=" Last round!")}}
+/* Who plays after this turn. -1 when the game ends with this turn */
+function nextOf(G){if(G.fin)return -1;let i=G.turn,round=false;do{i=(i+1)%G.P.length;if(i===G.start)round=true}while(G.P[i].out);return round&&G.final?-1:i}
 /* What one player is allowed to see */
 const viewOf=(G,p)=>({me:p,turn:G.turn,pot:p===G.turn||G.fin?G.pot:null,min:G.min,pend:G.pend&&{id:G.pend.id,p:G.pend.p,k:G.pend.k,to:G.pend.to,n:G.pend.n,by:G.pend.by,can:G.pend.ask.includes(p)},drawn:G.drawn,plays:G.plays,danger:G.danger,n:G.n,ev:G.ev,fin:G.fin,final:G.final,left:G.d.length,storms:G.d.filter(k=>k==="storm").length,risk:p===G.turn&&G.d.length?Math.round(100*G.d.filter(k=>k==="storm").length/G.d.length):0,goal:goal(G.P.length),
-  last:G.hid>=0&&G.hid!==p?"back":G.last,hand:G.P[p].hand.map(k=>({k,ok:canPlay(G,p,k),to:canPlay(G,p,k)?rivals(G,p,k):[]})),peek:G.P[p].peek,free:G.free?.p===p?{k:G.free.k,id:G.free.id}:null,note:G.P[p].note,
+  last:G.hid>=0&&G.hid!==p?"back":G.last,hand:G.P[p].hand.map(k=>({k,ok:canPlay(G,p,k),to:canPlay(G,p,k)?rivals(G,p,k):[]})),peek:G.P[p].peek,next:nextOf(G),free:G.free?.p===p?{k:G.free.k,id:G.free.id}:null,note:G.P[p].note,
   P:G.P.map((x,i)=>({name:x.name,light:x.light,out:x.out,pts:x.pts,cards:x.hand.length-(i===G.turn&&i!==p&&!G.fin?Math.min(G.kept,x.hand.length):0)}))});
 
 const deckOf=n=>{const q=DECK(n),all=Object.values(q).reduce((a,b)=>a+b)-2*n;return{q,all,act:Object.keys(q).filter(k=>C[k].t==="Action").reduce((a,k)=>a+q[k],0)-2*n}};

@@ -44,7 +44,7 @@ app.onclick=e=>{const b=e.target.closest("button[data-a]");if(!b||b.disabled)ret
   case"ready":return refresh();case"start":fresh(net.seats.map(s=>s.name));return refresh();case"again":{const n=G.P.map(p=>p.name);fresh(n);return mode==="local"?cover():refresh()}
   case"leave":if(V?.fin||Date.now()-sure<4000){if(mode==="host"||mode==="guest")store(null);return home()}sure=Date.now();b.textContent="Leave?";b.classList.add("sure");setTimeout(()=>{if(b.isConnected){b.textContent="✕";b.classList.remove("sure")}},4000);return;
   case"share":return navigator.share({title:"Lighthouse Storm",text:"Join my room: "+net.code,url:location.href.split("#")[0]+"#"+net.code}).catch(()=>{});
-  case"face":emoOn=!emoOn;return draw();
+  case"peek":return peekShow(V.peek);case"face":emoOn=!emoOn;return draw();
   case"emo":{const o={id:rnd(6),p:V.me,e:b.dataset.e};if(mode==="guest"){emote(o);net.emo(o)}else if(mode==="host")net.relay(o);else emote(o);return}
   case"sel":{const i=+b.dataset.i;sel=sel===i?-1:i;emoOn=false;return draw()}
   case"play":{const x=V.hand[sel],m={a:"play",i:sel,k:x.k};if(x.k!=="seagull"&&x.k!=="wave")return move(m);if(x.to.length===1)return move({...m,to:x.to[0]});
