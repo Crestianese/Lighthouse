@@ -58,3 +58,5 @@ dialog{background:var(--n2);color:var(--f);border:2px solid var(--n3);border-rad
 /* Spyglass */
 .pk{position:absolute;inset:0;background:#0d1f33e6;display:grid;align-content:center;justify-items:center;gap:20px;animation:band .2s both}.pk p{margin:0;font-weight:700}.pr{display:flex;gap:6vw;justify-content:center;perspective:900px}.pc{--w:min(38vw,34vh,210px);width:var(--w);animation:pcin .5s calc(var(--i)*.45s) cubic-bezier(.2,1.1,.4,1) both,pcout .4s 4.75s ease-in forwards}.in{position:relative;transform-style:preserve-3d;transform:rotateY(180deg);animation:turn .55s calc(.55s + var(--i)*.45s) both}.in>div{backface-visibility:hidden;-webkit-backface-visibility:hidden}.in .fc2{position:absolute;inset:0;transform:rotateY(180deg)}.pc i{margin-top:10px;font-size:20px}
 @keyframes pcin{from{transform:translateY(70vh) scale(.4)}}@keyframes pcout{to{transform:translateY(70vh) scale(.4);opacity:0}}@keyframes turn{from{transform:none}}
+/* Drawn reactions are as big as the emoji */
+.em svg,.emo span svg{width:1em!important;height:1em;margin:0 auto!important}.em{display:grid;place-items:center}.emo span svg{margin:.06em auto!important}

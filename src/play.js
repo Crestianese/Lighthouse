@@ -29,7 +29,7 @@ let botT=0;function robots(){clearTimeout(botT);if(!G||G.fin||G.pend)return;cons
   botT=setTimeout(()=>{if(!G||G.fin||G.pend)return;act(G,G.turn,think(G,G.turn));refresh()},G.ev.t==="start"?3000:G.ev.t==="draw"?1100:1700)}
 const shown=new Set();let lane=0;
 function emote(o){if(!o||typeof o.id!=="string"||!REACT.includes(o.e)||!V||!V.P[o.p]||shown.has(o.id))return;shown.add(o.id);if(shown.size>200)shown.delete(shown.values().next().value);snd("tap");
-  const d=document.createElement("div");d.className="emo";d.style.left=[50,21,79][lane++%3]+"%";d.innerHTML=`<span>${o.e}</span>${who(o.p)}<b>${esc(V.P[o.p].name)}${V.fin&&!V.fin.w.includes(o.p)?` → ${esc(V.fin.w.map(i=>V.P[i].name).join(", "))}`:""}</b>`;fx2.append(d);while(fx2.children.length>6)fx2.firstChild.remove();setTimeout(()=>d.remove(),2600)}
+  const d=document.createElement("div");d.className="emo";d.style.left=[50,21,79][lane++%3]+"%";d.innerHTML=`<span>${emoji(o.e)}</span>${who(o.p)}<b>${esc(V.P[o.p].name)}${V.fin&&!V.fin.w.includes(o.p)?` → ${esc(V.fin.w.map(i=>V.P[i].name).join(", "))}`:""}</b>`;fx2.append(d);while(fx2.children.length>6)fx2.firstChild.remove();setTimeout(()=>d.remove(),2600)}
 const fresh=n=>{wipe();refId=0;clk=null;seen=-1;G=newGame(n,mode!=="local")};
 app.onclick=e=>{const b=e.target.closest("button[data-a]");if(!b||b.disabled)return;const a=b.dataset.a,er=t=>{const x=app.querySelector(".er");if(x)x.textContent=t};if(a!=="sound"&&a!=="emo")snd("tap");setName();
   const named=()=>{if(me)return true;er("Enter your name first.");$("nm")?.focus();return false};

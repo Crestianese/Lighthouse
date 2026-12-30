@@ -63,13 +63,15 @@ dialog{background:var(--n2);color:var(--f);border:2px solid var(--n3);border-rad
 /* Spyglass */
 .pk{position:absolute;inset:0;background:#0d1f33e6;display:grid;align-content:center;justify-items:center;gap:20px;animation:band .2s both}.pk p{margin:0;font-weight:700}.pr{display:flex;gap:6vw;justify-content:center;perspective:900px}.pc{--w:min(38vw,34vh,210px);width:var(--w);animation:pcin .5s calc(var(--i)*.45s) cubic-bezier(.2,1.1,.4,1) both,pcout .4s 4.75s ease-in forwards}.in{position:relative;transform-style:preserve-3d;transform:rotateY(180deg);animation:turn .55s calc(.55s + var(--i)*.45s) both}.in>div{backface-visibility:hidden;-webkit-backface-visibility:hidden}.in .fc2{position:absolute;inset:0;transform:rotateY(180deg)}.pc i{margin-top:10px;font-size:20px}
 @keyframes pcin{from{transform:translateY(70vh) scale(.4)}}@keyframes pcout{to{transform:translateY(70vh) scale(.4);opacity:0}}@keyframes turn{from{transform:none}}
+/* Drawn reactions are as big as the emoji */
+.em svg,.emo span svg{width:1em!important;height:1em;margin:0 auto!important}.em{display:grid;place-items:center}.emo span svg{margin:.06em auto!important}
 </style></head><body><div id="app"></div><div id="fx" aria-hidden="true"></div><div id="fx2" aria-hidden="true"></div>
 <dialog id="dl" aria-labelledby="dt"><div class="hd"><h2 id="dt"></h2><button class="s" id="ce" aria-label="Close">✕</button></div><div id="pg"></div><div class="nav"><button class="s" id="pb">Back</button><span id="pn"></span><button id="px">Next</button></div></dialog>
 <dialog id="tg" aria-labelledby="tt"><h2 id="tt">Choose a rival</h2><div id="tb" style="display:grid;gap:10px;margin-top:14px"></div></dialog>
 <script>
 "use strict";
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";"),clean=s=>String(s??"").replace(/\s+/g," ").trim().slice(0,14);
-const app=$("app");const VERSION=21;let G=null,V=null,mode="",seen=-1,me="",off="";try{me=localStorage.getItem("ls-name")||""}catch{}
+const app=$("app");const VERSION=22;let G=null,V=null,mode="",seen=-1,me="",off="";try{me=localStorage.getItem("ls-name")||""}catch{}
 /* No zoom: iPhones ignore the page setting, so two-finger gestures are stopped here too */
 for(const t of["gesturestart","gesturechange","gestureend"])document.addEventListener(t,e=>e.preventDefault(),{passive:false});
 document.addEventListener("touchmove",e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
@@ -378,8 +380,13 @@ function lobby(){
 function cover(){play(G.ev,G.P);const p=G.P[G.turn];sel=-1;app.innerHTML=`<div class="st" style="text-align:center"><p>${esc(G.pub)}</p><div class="crew">${who(G.turn)}</div><h2>Pass the phone to ${esc(p.name)}</h2><button class="big" data-a="ready" id="ready">I'm ${esc(p.name)}</button></div>`;$("ready").focus()}
 /* Who is playing now and who comes next, when there are 3 or more players */
 const tag=(v,i)=>v.fin||v.P.filter(x=>!x.out).length<3?"":i===v.turn?`<span class="tg now">Now</span>`:i===v.next?`<span class="tg">Next</span>`:"";
-const REACT=["👏","😱","😂","🍀","😡","🤫","🖕"];let held={},freeSeen=0,sel=-1,sure=0,emoOn=false;
-const faces=()=>REACT.map(e=>`<button class="em" data-a="emo" data-e="${e}" aria-label="React ${e}">${e}</button>`).join("");
+/* Two reactions drawn for this game. The rest are normal emoji */
+const FACE={
+chad:`<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M20 100c2-14 14-18 30-18s28 4 30 18z" fill="#2a8f9c"/><path d="M36 74h28v14q-14 9-28 0z" fill="#d99a12"/><path d="M22 34q-1 24 1 34l13 19q14 7 28 0l13-19q2-10 1-34z" fill="#ffc93c"/><path d="M23 62l13 25q14 7 28 0l13-25-9 13q-18 9-36 0z" fill="#e8ab25"/><path d="M50 80v7" stroke="#a86f0c" stroke-width="3" stroke-linecap="round"/><path d="M19 40C14 12 36 2 58 5c20 0 27 14 23 35l-6-13q-24 5-42-5-9 6-14 18z" fill="#3b2a4a"/><path d="M20 39h60l-4 13q-11 7-22-3h-8q-11 10-22 3z" fill="#14263a"/><path d="M29 43h9M58 43h9" stroke="#4fc3c7" stroke-width="3" stroke-linecap="round"/><path d="M49 52l-3 9h8" fill="none" stroke="#a86f0c" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round"/><path d="M38 70q13 4 24-5" fill="none" stroke="#7a3f12" stroke-width="4" stroke-linecap="round"/></svg>`,
+point:`<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="44" cy="41" r="40" fill="#ffc93c"/><path d="M20 34l13 6-13 6M68 34l-13 6 13 6" fill="none" stroke="#5b3410" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 52h48c0 16-10 25-24 25S20 68 20 52z" fill="#6b1f2a"/><path d="M23 52h42v7H23z" fill="#fff"/><path d="M31 71q13-9 26 0-13 11-26 0z" fill="#ff6b6b"/><path d="M12 44c-7 8-8 16-2 17s8-8 2-17zM78 44c7 8 8 16 2 17s-8-8-2-17z" fill="#4fc3c7"/><g stroke="#8a5a0c" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" fill="#ffe08a"><path d="M99 66v32H78q-9 0-10-8l-1-10q0-10 10-12z"/><path d="M80 67q-3-13 6-14 7 0 7 13z"/><path d="M79 66C64 66 52 70 41 76a11.500 11.500 0 0 0 9 21c12-4 20-6 29-7z"/><path d="M80 80h11M80 89h11" fill="none"/></g><ellipse cx="45" cy="86" rx="6" ry="7.500" transform="rotate(-24 45 86)" fill="#fff6dc" stroke="#d9a83a" stroke-width="1.500"/></svg>`};
+const FNAME={chad:"Chad",point:"Laughing at you"},emoji=e=>FACE[e]||e;
+const REACT=["😱","😂","point","😡","🤫","chad","🖕"];let held={},freeSeen=0,sel=-1,sure=0,emoOn=false;
+const faces=()=>REACT.map(e=>`<button class="em" data-a="emo" data-e="${e}" aria-label="React ${FNAME[e]||e}">${emoji(e)}</button>`).join("");
 function draw(){
   const v=V,m=v.P[v.me],on=v.turn===v.me&&!v.fin,need=v.min-v.drawn,q=v.pend,f=document.activeElement?.id,nu=v.n!==seen&&seen>=0;seen=v.n;if(!v.hand[sel])sel=-1;
   /* Equal cards share one pile, so every card is always in sight */
@@ -435,7 +442,7 @@ let botT=0;function robots(){clearTimeout(botT);if(!G||G.fin||G.pend)return;cons
   botT=setTimeout(()=>{if(!G||G.fin||G.pend)return;act(G,G.turn,think(G,G.turn));refresh()},G.ev.t==="start"?3000:G.ev.t==="draw"?1100:1700)}
 const shown=new Set();let lane=0;
 function emote(o){if(!o||typeof o.id!=="string"||!REACT.includes(o.e)||!V||!V.P[o.p]||shown.has(o.id))return;shown.add(o.id);if(shown.size>200)shown.delete(shown.values().next().value);snd("tap");
-  const d=document.createElement("div");d.className="emo";d.style.left=[50,21,79][lane++%3]+"%";d.innerHTML=`<span>${o.e}</span>${who(o.p)}<b>${esc(V.P[o.p].name)}${V.fin&&!V.fin.w.includes(o.p)?` → ${esc(V.fin.w.map(i=>V.P[i].name).join(", "))}`:""}</b>`;fx2.append(d);while(fx2.children.length>6)fx2.firstChild.remove();setTimeout(()=>d.remove(),2600)}
+  const d=document.createElement("div");d.className="emo";d.style.left=[50,21,79][lane++%3]+"%";d.innerHTML=`<span>${emoji(o.e)}</span>${who(o.p)}<b>${esc(V.P[o.p].name)}${V.fin&&!V.fin.w.includes(o.p)?` → ${esc(V.fin.w.map(i=>V.P[i].name).join(", "))}`:""}</b>`;fx2.append(d);while(fx2.children.length>6)fx2.firstChild.remove();setTimeout(()=>d.remove(),2600)}
 const fresh=n=>{wipe();refId=0;clk=null;seen=-1;G=newGame(n,mode!=="local")};
 app.onclick=e=>{const b=e.target.closest("button[data-a]");if(!b||b.disabled)return;const a=b.dataset.a,er=t=>{const x=app.querySelector(".er");if(x)x.textContent=t};if(a!=="sound"&&a!=="emo")snd("tap");setName();
   const named=()=>{if(me)return true;er("Enter your name first.");$("nm")?.focus();return false};
@@ -467,7 +474,7 @@ const HELP=[["Watch: 59 seconds",""],
 ["Cards against rivals",rows(["wave","seagull","block"])+"<p>You can play up to 2 action cards per turn. Keep your Block for a rival's turn.</p>"],
 ["The deck",(()=>{const D=[2,3,4,5,6].map(deckOf),R=(n,f)=>`<tr><td>${n}</td>${D.map(d=>`<td>${f(d)}</td>`).join("")}</tr>`;return`<div class="dw"><table class="dt"><tr><th>Players</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th></tr>${["storm","shell","pearl","anchor","lantern","block"].map(k=>R(C[k].n,d=>d.q[k])).join("")}${R("Action cards",d=>d.act)}${R("Cards at the start",d=>d.all)}</table><p>Everyone also starts with 1 Lantern and 2 action cards. The deck is shuffled once. Drawn cards don't come back, so count the Storms!</p></div>`})()],
 ["Good to know",`<ol><li>Rivals can't see what you draw. Only Storms are shown to everyone.</li><li>When a Storm hits, the next player picks up half of the lost gems.</li><li>If you're alone in last place, you get a free action card each turn.</li><li>You have 12 seconds to use a Block. A Block can be blocked too! There are none when you share one phone.</li><li>You can hold as many cards as you like. Equal cards share one pile.</li></ol>`]];
-let hp=0;function help(i){hp=i;const d=$("dl");$("dt").textContent=HELP[i][0];if(i)$("pg").innerHTML=HELP[i][1];else{$("pg").innerHTML=`<video id="vi" controls playsinline preload="none" poster="how-to-play.jpg?v=21" width="720" height="1280" aria-label="How to play, a short narrated video with captions"><source src="how-to-play.mp4?v=21" type="video/mp4"></video>`;$("vi").querySelector("source").onerror=()=>hp===0&&d.open&&help(1)}
+let hp=0;function help(i){hp=i;const d=$("dl");$("dt").textContent=HELP[i][0];if(i)$("pg").innerHTML=HELP[i][1];else{$("pg").innerHTML=`<video id="vi" controls playsinline preload="none" poster="how-to-play.jpg?v=22" width="720" height="1280" aria-label="How to play, a short narrated video with captions"><source src="how-to-play.mp4?v=22" type="video/mp4"></video>`;$("vi").querySelector("source").onerror=()=>hp===0&&d.open&&help(1)}
   $("pn").textContent=`${i+1} of ${HELP.length}`;$("pb").disabled=!i;$("px").textContent=i===HELP.length-1?"Done":i?"Next":"Read the rules";if(!d.open)d.showModal()}
 $("pb").onclick=()=>help(hp-1);$("px").onclick=()=>hp===HELP.length-1?$("dl").close():help(hp+1);$("ce").onclick=()=>$("dl").close();$("dl").onclose=()=>{$("vi")?.pause();$("pg").innerHTML=""};
 /* Load the newest version by itself, but never in the middle of a game */
