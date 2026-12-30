@@ -5,6 +5,10 @@ for(const e of root.querySelectorAll('button,p,h1,h2,b,input,td,.tab,.hand')){if
 const B=[...root.querySelectorAll('button')].map(e=>[e,e.getBoundingClientRect()]).filter(x=>x[1].height);for(const[a,p]of B)for(const[b,q]of B)if(a!==b&&p.left<q.right-2&&q.left<p.right-2&&p.top<q.bottom-2&&q.top<p.bottom-2)R.push('overlap: '+a.textContent.slice(0,12));
 for(const q of['.gm','.i','#pg','.st']){const e=root.querySelector(q);if(e&&e.scrollHeight>e.clientHeight+12)R.push('too full: '+q+' '+(e.scrollHeight-e.clientHeight))}return [...new Set(R)].slice(0,4)}'''
 with browser() as b:
+    c=b.new_context(viewport={'width':390,'height':664},has_touch=True,is_mobile=True);g=c.new_page();g.add_init_script('window.BROKERS=[]');g.goto(f'file://{R}/index.html');d=c.new_cdp_session(g);Z='visualViewport.scale'
+    d.send('Input.synthesizePinchGesture',{'x':195,'y':300,'scaleFactor':2.5});g.wait_for_timeout(200);z=g.evaluate(Z);g.touchscreen.tap(195,120);g.touchscreen.tap(195,120);g.wait_for_timeout(400)
+    ok('no zoom with two fingers or a double tap',z==1 and g.evaluate(Z)==1,z);ok('iPhone pinch is stopped',g.evaluate("!document.dispatchEvent(new Event('gesturestart',{cancelable:true,bubbles:true}))"))
+    ok('text boxes do not zoom in',g.evaluate("home(),[...document.querySelectorAll('input')].every(e=>parseFloat(getComputedStyle(e).fontSize)>=16)"));g.tap('[data-a=solo]');ok('taps still work',g.locator('.gm').count()==1);c.close()
     for w,h in[(360,560),(390,844),(740,340),(1280,720)]:
         g=page(b,w,h);E=[]
         def ck(n):
