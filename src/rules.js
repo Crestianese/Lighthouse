@@ -15,9 +15,9 @@ function newGame(names,b=true){
 const alive=G=>G.P.map((_,i)=>i).filter(i=>!G.P[i].out);
 function say(G,p,mine,all){G.pub=all;G.P.forEach((x,i)=>x.note=i===p?mine:all)}
 function best(G,why){const L=alive(G),sc=i=>G.P[i].pts*10+G.P[i].light,mx=Math.max(...L.map(sc));end(G,L.filter(i=>sc(i)===mx),why)}
-function next(G){G.P[G.turn].peek=[];const gift=G.gift;G.gift=0;let round=false;do{G.turn=(G.turn+1)%G.P.length;if(G.turn===G.start)round=true}while(G.P[G.turn].out);
+function next(G){const from=G.turn;G.P[G.turn].peek=[];const gift=G.gift;G.gift=0;let round=false;do{G.turn=(G.turn+1)%G.P.length;if(G.turn===G.start)round=true}while(G.P[G.turn].out);
   if(round&&G.final)return best(G,"The last round is over.");const j=G.P[G.turn];G.drawn=G.plays=G.kept=0;G.pot=gift;G.min=1+j.extra;j.extra=0;
-  if(gift)j.note+=` You picked up ${gm(gift)}!`;
+  if(gift){G.found={p:G.turn,v:gift,id:++EV};j.note+=` You picked up ${gm(gift)} that ${G.P[from].name} lost!`}
   if(G.P.every(x=>x===j||x.out||x.pts>j.pts)&&j.hand.length<HAND){const i=G.d.findIndex(k=>C[k].t==="Action");if(i>=0){const k=G.d.splice(i,1)[0];j.hand.push(k);G.free={p:G.turn,k,id:++EV};j.note+=` You're last, so you get a free ${C[k].n}.`}}}
 function bank(G){const j=G.P[G.turn],b=G.pot+(G.pot?bold(G.drawn):0);j.pts+=b;G.pot=0;return b}
 function end(G,w,why){G.fin={w,why};G.danger=false;event(G,"win",{w})}
@@ -46,7 +46,7 @@ function act(G,p,m){
       if(j.light)say(G,p,`You lost 1 life and ${gm(lost)}.`,`${N} lost 1 life and the gems at risk.`);
       else{j.out=true;j.hand=[];j.peek=[];say(G,p,"You have no lives left. You're out!",`${N} has no lives left and is out!`);const L=alive(G);if(L.length===1)return end(G,L,`${N} has no lives left.`)}next(G)}
   }else if(m.a==="save"&&!G.danger&&G.drawn>=G.min){
-    const x=G.pot?bold(G.drawn):0,b=bank(G);event(G,"save",{p,v:b,b:!!x});say(G,p,`You kept ${gm(b)}${x?`, with a +${x} bonus`:""}.`,`${N} kept ${gm(b)}${x?`, with a +${x} bonus`:""}.`);
+    const x=G.pot?bold(G.drawn):0,b=bank(G);const how=x?`: ${b-x} + ${x} bonus for drawing ${G.drawn} cards`:"";event(G,"save",{p,v:b,b:x});say(G,p,`You kept ${gm(b)}${how}.`,`${N} kept ${gm(b)}${how}.`);
     reach(G,j);next(G)
   }else if(m.a==="play"){
     const k=j.hand[m.i];if(!k||k!==m.k||!canPlay(G,p,k))return;const need=k==="seagull"||k==="wave",r=G.P[m.to];
@@ -73,7 +73,7 @@ function reach(G,j){if(j.pts>=goal(G.P.length)&&!G.final){G.final=true;G.pub+=" 
 function nextOf(G){if(G.fin)return -1;let i=G.turn,round=false;do{i=(i+1)%G.P.length;if(i===G.start)round=true}while(G.P[i].out);return round&&G.final?-1:i}
 /* What one player is allowed to see */
 const viewOf=(G,p)=>({me:p,turn:G.turn,pot:p===G.turn||G.fin?G.pot:null,min:G.min,pend:G.pend&&{id:G.pend.id,p:G.pend.p,k:G.pend.k,to:G.pend.to,n:G.pend.n,by:G.pend.by,can:G.pend.ask.includes(p)},drawn:G.drawn,plays:G.plays,danger:G.danger,n:G.n,ev:G.ev,fin:G.fin,final:G.final,left:G.d.length,storms:G.d.filter(k=>k==="storm").length,risk:p===G.turn&&G.d.length?Math.round(100*G.d.filter(k=>k==="storm").length/G.d.length):0,goal:goal(G.P.length),
-  last:G.hid>=0&&G.hid!==p?"back":G.last,hand:G.P[p].hand.map(k=>({k,ok:canPlay(G,p,k),to:canPlay(G,p,k)?rivals(G,p,k):[]})),peek:G.P[p].peek,next:nextOf(G),free:G.free?.p===p?{k:G.free.k,id:G.free.id}:null,note:G.P[p].note,
+  last:G.hid>=0&&G.hid!==p?"back":G.last,hand:G.P[p].hand.map(k=>({k,ok:canPlay(G,p,k),to:canPlay(G,p,k)?rivals(G,p,k):[]})),peek:G.P[p].peek,next:nextOf(G),found:G.found?.p===p?{v:G.found.v,id:G.found.id}:null,free:G.free?.p===p?{k:G.free.k,id:G.free.id}:null,note:G.P[p].note,
   P:G.P.map((x,i)=>({name:x.name,light:x.light,out:x.out,pts:x.pts,cards:x.hand.length-(i===G.turn&&i!==p&&!G.fin?Math.min(G.kept,x.hand.length):0)}))});
 
 const deckOf=n=>{const q=DECK(n),all=Object.values(q).reduce((a,b)=>a+b)-2*n;return{q,all,act:Object.keys(q).filter(k=>C[k].t==="Action").reduce((a,k)=>a+q[k],0)-2*n}};

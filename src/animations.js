@@ -20,7 +20,7 @@ function play(ev,P,v){
   if(ev.t==="storm"){snd("storm");shake();return show('<div class="fl"></div><svg class="bolt" viewBox="0 0 60 120"><path d="M36 0 6 66h20L16 120 56 46H34L48 0z" fill="#ffc93c"/></svg>',900)}
   if(ev.t==="shield"){snd("shield");return show(`<div class="duel solo"><div class="gl">${who(ev.p)}</div><b>Blocked!</b></div>`,1300)}
   if(ev.t==="hit"){snd("hit");shake();return show(`<div class="duel solo">${who(ev.p,"ouch")}<b class="bad">${ev.w?"Out!":"-1 life"}</b></div>`,1400)}
-  if(ev.t==="save"){snd(ev.b?"bold":ev.v?"save":"draw");return ev.v?show(`<div class="duel solo">${who(ev.p,"hop")}<b>+${ev.v} ${ev.v===1?"gem":"gems"}${ev.b?" Bonus!":""}</b></div>`,1300):0}
+  if(ev.t==="save"){snd(ev.b?"bold":ev.v?"save":"draw");return ev.v?show(`<div class="duel solo">${who(ev.p,"hop")}<b>+${ev.v-ev.b} ${ev.v-ev.b===1?"gem":"gems"}</b>${ev.b?`<b class="bn">+${+ev.b} bonus</b>`:""}</div>`,ev.b?2000:1300):0}
   if(ev.t==="ask")return snd(v?.pend?.can?"turn":"draw");
   if(ev.t==="block"){snd("shield");return show(`<div class="duel"><div class="ro2"><div class="a">${who(ev.p,"hop")}<i>${N(ev.p)}</i></div><div class="a">${who(ev.to,"ouch")}<i>${N(ev.to)}</i></div><div class="cd wall">${card("block")}</div></div><b class="pop">${C[k].n} blocked!</b></div>`,1700)}
   if(ev.t==="play"){snd(k);if(k==="spyglass"&&ev.p===me&&v?.peek.length)return peekShow(v.peek);if(ev.back)setTimeout(()=>snd("shield"),250);const say=(ev.back?"Block blocked! ":"")+TXT[k];return ev.to==null?show(`<div class="duel solo"><div class="ro2">${who(ev.p,"hop")}<div class="cd">${card(k)}</div></div><b>${say}</b></div>`,ev.back?2000:1300):

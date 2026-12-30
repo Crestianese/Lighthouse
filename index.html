@@ -65,13 +65,16 @@ dialog{background:var(--n2);color:var(--f);border:2px solid var(--n3);border-rad
 @keyframes pcin{from{transform:translateY(70vh) scale(.4)}}@keyframes pcout{to{transform:translateY(70vh) scale(.4);opacity:0}}@keyframes turn{from{transform:none}}
 /* Drawn reactions are as big as the emoji */
 .em svg,.emo span svg{width:1em!important;height:1em;margin:0 auto!important}.em{display:grid;place-items:center}.emo span svg{margin:.06em auto!important}
+/* The bonus is always shown apart from the gems found */
+.bc{background:var(--y);color:#14263a;border-radius:8px;padding:3px 7px;font-size:13px;white-space:nowrap}#fx .bn{font-size:26px;color:#8fd66b}
+#fx .duel p{text-align:center;text-wrap:balance}
 </style></head><body><div id="app"></div><div id="fx" aria-hidden="true"></div><div id="fx2" aria-hidden="true"></div>
 <dialog id="dl" aria-labelledby="dt"><div class="hd"><h2 id="dt"></h2><button class="s" id="ce" aria-label="Close">✕</button></div><div id="pg"></div><div class="nav"><button class="s" id="pb">Back</button><span id="pn"></span><button id="px">Next</button></div></dialog>
 <dialog id="tg" aria-labelledby="tt"><h2 id="tt">Choose a rival</h2><div id="tb" style="display:grid;gap:10px;margin-top:14px"></div></dialog>
 <script>
 "use strict";
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";"),clean=s=>String(s??"").replace(/\s+/g," ").trim().slice(0,14);
-const app=$("app");const VERSION=22;let G=null,V=null,mode="",seen=-1,me="",off="";try{me=localStorage.getItem("ls-name")||""}catch{}
+const app=$("app");const VERSION=23;let G=null,V=null,mode="",seen=-1,me="",off="";try{me=localStorage.getItem("ls-name")||""}catch{}
 /* No zoom: iPhones ignore the page setting, so two-finger gestures are stopped here too */
 for(const t of["gesturestart","gesturechange","gestureend"])document.addEventListener(t,e=>e.preventDefault(),{passive:false});
 document.addEventListener("touchmove",e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
@@ -132,9 +135,9 @@ function newGame(names,b=true){
 const alive=G=>G.P.map((_,i)=>i).filter(i=>!G.P[i].out);
 function say(G,p,mine,all){G.pub=all;G.P.forEach((x,i)=>x.note=i===p?mine:all)}
 function best(G,why){const L=alive(G),sc=i=>G.P[i].pts*10+G.P[i].light,mx=Math.max(...L.map(sc));end(G,L.filter(i=>sc(i)===mx),why)}
-function next(G){G.P[G.turn].peek=[];const gift=G.gift;G.gift=0;let round=false;do{G.turn=(G.turn+1)%G.P.length;if(G.turn===G.start)round=true}while(G.P[G.turn].out);
+function next(G){const from=G.turn;G.P[G.turn].peek=[];const gift=G.gift;G.gift=0;let round=false;do{G.turn=(G.turn+1)%G.P.length;if(G.turn===G.start)round=true}while(G.P[G.turn].out);
   if(round&&G.final)return best(G,"The last round is over.");const j=G.P[G.turn];G.drawn=G.plays=G.kept=0;G.pot=gift;G.min=1+j.extra;j.extra=0;
-  if(gift)j.note+=` You picked up ${gm(gift)}!`;
+  if(gift){G.found={p:G.turn,v:gift,id:++EV};j.note+=` You picked up ${gm(gift)} that ${G.P[from].name} lost!`}
   if(G.P.every(x=>x===j||x.out||x.pts>j.pts)&&j.hand.length<HAND){const i=G.d.findIndex(k=>C[k].t==="Action");if(i>=0){const k=G.d.splice(i,1)[0];j.hand.push(k);G.free={p:G.turn,k,id:++EV};j.note+=` You're last, so you get a free ${C[k].n}.`}}}
 function bank(G){const j=G.P[G.turn],b=G.pot+(G.pot?bold(G.drawn):0);j.pts+=b;G.pot=0;return b}
 function end(G,w,why){G.fin={w,why};G.danger=false;event(G,"win",{w})}
@@ -163,7 +166,7 @@ function act(G,p,m){
       if(j.light)say(G,p,`You lost 1 life and ${gm(lost)}.`,`${N} lost 1 life and the gems at risk.`);
       else{j.out=true;j.hand=[];j.peek=[];say(G,p,"You have no lives left. You're out!",`${N} has no lives left and is out!`);const L=alive(G);if(L.length===1)return end(G,L,`${N} has no lives left.`)}next(G)}
   }else if(m.a==="save"&&!G.danger&&G.drawn>=G.min){
-    const x=G.pot?bold(G.drawn):0,b=bank(G);event(G,"save",{p,v:b,b:!!x});say(G,p,`You kept ${gm(b)}${x?`, with a +${x} bonus`:""}.`,`${N} kept ${gm(b)}${x?`, with a +${x} bonus`:""}.`);
+    const x=G.pot?bold(G.drawn):0,b=bank(G);const how=x?`: ${b-x} + ${x} bonus for drawing ${G.drawn} cards`:"";event(G,"save",{p,v:b,b:x});say(G,p,`You kept ${gm(b)}${how}.`,`${N} kept ${gm(b)}${how}.`);
     reach(G,j);next(G)
   }else if(m.a==="play"){
     const k=j.hand[m.i];if(!k||k!==m.k||!canPlay(G,p,k))return;const need=k==="seagull"||k==="wave",r=G.P[m.to];
@@ -190,7 +193,7 @@ function reach(G,j){if(j.pts>=goal(G.P.length)&&!G.final){G.final=true;G.pub+=" 
 function nextOf(G){if(G.fin)return -1;let i=G.turn,round=false;do{i=(i+1)%G.P.length;if(i===G.start)round=true}while(G.P[i].out);return round&&G.final?-1:i}
 /* What one player is allowed to see */
 const viewOf=(G,p)=>({me:p,turn:G.turn,pot:p===G.turn||G.fin?G.pot:null,min:G.min,pend:G.pend&&{id:G.pend.id,p:G.pend.p,k:G.pend.k,to:G.pend.to,n:G.pend.n,by:G.pend.by,can:G.pend.ask.includes(p)},drawn:G.drawn,plays:G.plays,danger:G.danger,n:G.n,ev:G.ev,fin:G.fin,final:G.final,left:G.d.length,storms:G.d.filter(k=>k==="storm").length,risk:p===G.turn&&G.d.length?Math.round(100*G.d.filter(k=>k==="storm").length/G.d.length):0,goal:goal(G.P.length),
-  last:G.hid>=0&&G.hid!==p?"back":G.last,hand:G.P[p].hand.map(k=>({k,ok:canPlay(G,p,k),to:canPlay(G,p,k)?rivals(G,p,k):[]})),peek:G.P[p].peek,next:nextOf(G),free:G.free?.p===p?{k:G.free.k,id:G.free.id}:null,note:G.P[p].note,
+  last:G.hid>=0&&G.hid!==p?"back":G.last,hand:G.P[p].hand.map(k=>({k,ok:canPlay(G,p,k),to:canPlay(G,p,k)?rivals(G,p,k):[]})),peek:G.P[p].peek,next:nextOf(G),found:G.found?.p===p?{v:G.found.v,id:G.found.id}:null,free:G.free?.p===p?{k:G.free.k,id:G.free.id}:null,note:G.P[p].note,
   P:G.P.map((x,i)=>({name:x.name,light:x.light,out:x.out,pts:x.pts,cards:x.hand.length-(i===G.turn&&i!==p&&!G.fin?Math.min(G.kept,x.hand.length):0)}))});
 
 const deckOf=n=>{const q=DECK(n),all=Object.values(q).reduce((a,b)=>a+b)-2*n;return{q,all,act:Object.keys(q).filter(k=>C[k].t==="Action").reduce((a,k)=>a+q[k],0)-2*n}};
@@ -257,7 +260,7 @@ function play(ev,P,v){
   if(ev.t==="storm"){snd("storm");shake();return show('<div class="fl"></div><svg class="bolt" viewBox="0 0 60 120"><path d="M36 0 6 66h20L16 120 56 46H34L48 0z" fill="#ffc93c"/></svg>',900)}
   if(ev.t==="shield"){snd("shield");return show(`<div class="duel solo"><div class="gl">${who(ev.p)}</div><b>Blocked!</b></div>`,1300)}
   if(ev.t==="hit"){snd("hit");shake();return show(`<div class="duel solo">${who(ev.p,"ouch")}<b class="bad">${ev.w?"Out!":"-1 life"}</b></div>`,1400)}
-  if(ev.t==="save"){snd(ev.b?"bold":ev.v?"save":"draw");return ev.v?show(`<div class="duel solo">${who(ev.p,"hop")}<b>+${ev.v} ${ev.v===1?"gem":"gems"}${ev.b?" Bonus!":""}</b></div>`,1300):0}
+  if(ev.t==="save"){snd(ev.b?"bold":ev.v?"save":"draw");return ev.v?show(`<div class="duel solo">${who(ev.p,"hop")}<b>+${ev.v-ev.b} ${ev.v-ev.b===1?"gem":"gems"}</b>${ev.b?`<b class="bn">+${+ev.b} bonus</b>`:""}</div>`,ev.b?2000:1300):0}
   if(ev.t==="ask")return snd(v?.pend?.can?"turn":"draw");
   if(ev.t==="block"){snd("shield");return show(`<div class="duel"><div class="ro2"><div class="a">${who(ev.p,"hop")}<i>${N(ev.p)}</i></div><div class="a">${who(ev.to,"ouch")}<i>${N(ev.to)}</i></div><div class="cd wall">${card("block")}</div></div><b class="pop">${C[k].n} blocked!</b></div>`,1700)}
   if(ev.t==="play"){snd(k);if(k==="spyglass"&&ev.p===me&&v?.peek.length)return peekShow(v.peek);if(ev.back)setTimeout(()=>snd("shield"),250);const say=(ev.back?"Block blocked! ":"")+TXT[k];return ev.to==null?show(`<div class="duel solo"><div class="ro2">${who(ev.p,"hop")}<div class="cd">${card(k)}</div></div><b>${say}</b></div>`,ev.back?2000:1300):
@@ -399,15 +402,17 @@ function draw(){
   const act=v.fin?mode==="guest"?"<p class=\"mu\" style=\"margin:auto\">The host can start a new game.</p>":'<button data-a="again" id="b1">Play again</button>':
     q&&q.can?`<button data-a="block" id="b1"${wait?" disabled":""}>Block it</button><button class="s" data-a="pass" id="b2"${wait?" disabled":""}>Let it happen</button>`:
     on&&v.danger?`<button data-a="shield" id="b1"${v.hand.some(x=>x.k==="lantern")&&!wait?"":" disabled"}>Use Lantern</button><button class="r" data-a="hit" id="b2"${wait?" disabled":""}>Lose 1 life</button>`:
-    on?`<button data-a="draw" id="b1"${wait||q?" disabled":""}>Draw a card</button><button class="s" data-a="save" id="b2"${need<=0&&!wait&&!q?"":" disabled"}>${keep?`Keep ${pl(keep,"gem")}`:"End turn"}</button>`:faces();
+    on?`<button data-a="draw" id="b1"${wait||q?" disabled":""}>Draw a card</button><button class="s" data-a="save" id="b2"${need<=0&&!wait&&!q?"":" disabled"}>${keep?plus&&v.pot?`Keep ${v.pot} + ${plus} bonus`:`Keep ${pl(keep,"gem")}`:"End turn"}</button>`:faces();
   const strip=emoOn&&!q?.can&&on,cheer=v.fin&&mode!=="local";
   app.innerHTML=`<div class="gm"><div class="top"><b>${v.final&&!v.fin?"Last round!":`Goal: ${v.goal} gems`}</b>${(mode==="host"||mode==="guest")&&!v.fin?`<button class="s" data-a="face" aria-label="Reactions" aria-pressed="${emoOn}" style="font-size:28px">😀</button>`:""}<button class="s" data-a="sound" aria-label="Sound" aria-pressed="${!quiet}">${ICON()}</button><button class="s" data-a="help" aria-label="How to play">?</button><button class="s" data-a="leave" aria-label="Leave the game">✕</button></div>
   <div class="op${v.P.length>4?" many":""}">${v.P.map((x,i)=>[x,i]).filter(a=>a[1]!==v.me).sort((a,b)=>(a[1]-v.me+v.P.length)%v.P.length-(b[1]-v.me+v.P.length)%v.P.length).map(([x,i])=>`<div class="${i===v.turn&&!v.fin?"on":""}${x.out?" out":""}">${tag(v,i)}<div class="x">${who(i)}<div><b>${esc(x.name)}</b>${lives(x.light)}</div></div>${bar(x,i,v.goal)}<div class="sm"><span>${pl(x.pts,"gem")}</span><span>${x.out?"Out":pl(x.cards,"card")}</span></div></div>`).join("")}</div>
-  <div class="tab${on?" on":""}${v.fin&&v.P.length>4?" six":""}">${v.fin?"":clockBar(v,"ck")}<div class="tc"><div${nu?' class="nu"':""}>${v.last&&v.last!=="back"?card(v.last):BACK}</div><span>${v.left} cards left</span><span class="sl">${pl(v.storms,"Storm")} left</span></div><div class="i"><h2>${esc(h)}</h2>${v.fin?`<p class="nt fw">${esc(v.fin.why)}</p><div class="rank">${v.P.map((x,i)=>[x,i]).sort((a,b)=>a[0].out-b[0].out||b[0].pts-a[0].pts).map(([x])=>`<div><span>${esc(x.name)}</span><span>${x.out?"Out":pl(x.pts,"gem")}</span></div>`).join("")}</div>`:`<p class="nt" aria-live="polite">${esc(off||v.note)}</p>${on?`<div class="gr">${GEM}<b>${v.pot}</b><span>at risk</span></div>${v.danger?"":`<div class="rk"><span>Storm chance ${v.risk}%</span><i><u style="width:${Math.min(100,v.risk*2.5)}%"></u></i></div>`}`:`<p>Cards drawn: <b>${v.drawn}</b></p>`}`}</div></div>
+  <div class="tab${on?" on":""}${v.fin&&v.P.length>4?" six":""}">${v.fin?"":clockBar(v,"ck")}<div class="tc"><div${nu?' class="nu"':""}>${v.last&&v.last!=="back"?card(v.last):BACK}</div><span>${v.left} cards left</span><span class="sl">${pl(v.storms,"Storm")} left</span></div><div class="i"><h2>${esc(h)}</h2>${v.fin?`<p class="nt fw">${esc(v.fin.why)}</p><div class="rank">${v.P.map((x,i)=>[x,i]).sort((a,b)=>a[0].out-b[0].out||b[0].pts-a[0].pts).map(([x])=>`<div><span>${esc(x.name)}</span><span>${x.out?"Out":pl(x.pts,"gem")}</span></div>`).join("")}</div>`:`<p class="nt" aria-live="polite">${esc(off||v.note)}</p>${on?`<div class="gr">${GEM}<b>${v.pot}</b><span>at risk</span>${plus&&v.pot?`<span class="bc">+${plus} bonus</span>`:""}</div>${v.danger?"":`<div class="rk"><span>Storm chance ${v.risk}%</span><i><u style="width:${Math.min(100,v.risk*2.5)}%"></u></i></div>`}`:`<p>Cards drawn: <b>${v.drawn}</b></p>`}`}</div></div>
   <div class="act">${act}</div><div class="tip${strip?" fc":""}">${strip?faces():tip}</div>
   <div class="me"><div class="x">${who(v.me)}<span class="nm">${esc(m.name)}</span>${tag(v,v.me)}${lives(m.light)}<span><b>${m.pts}</b> of ${v.goal} safe</span></div>${bar(m,v.me,v.goal,on?keep:0)}</div>
   ${cheer?`<div class="hand cheer"><p>${v.fin.w.includes(v.me)?"You won! Celebrate:":`Send a reaction to ${esc(names(v.fin.w))}:`}</p><div>${faces()}</div></div>`:`<div class="hand${piles.length>5?" two":""}">${piles.map(x=>`<button data-a="sel" data-i="${x.i}" id="h${x.i}" class="${x.i===sel?"sel":""}${on&&!x.ok&&C[x.k].t==="Action"?" dim":""}${newK.has(x.k)?" fresh":""}" style="background:${C[x.k].c}" aria-pressed="${x.i===sel}" aria-label="${C[x.k].n}${x.c>1?", "+x.c+" cards":""}${newK.has(x.k)?", new":""}: ${C[x.k].d}"><svg viewBox="0 0 200 190" aria-hidden="true">${ART[x.k]}</svg><span>${C[x.k].n}</span>${x.c>1?`<em>×${x.c}</em>`:""}${newK.has(x.k)?"<strong>New</strong>":""}</button>`).join("")||`<p>${m.out?"You can still watch and send reactions.":"No cards in your hand"}</p>`}</div>`}</div>`;
-  const e=f&&$(f);if(e&&!e.disabled)e.focus({preventScroll:true});if(v.free&&v.free.id!==freeSeen){const f=v.free;freeSeen=f.id;setTimeout(()=>{if(V?.free?.id===f.id&&V.turn===V.me&&!V.fin){show(`<div class="duel solo"><div class="ro2">${who(V.me,"hop")}<div class="cd">${card(f.k)}</div></div><b>Free card!</b><p style="margin:0;font-weight:700">You're in last place, so you get help.</p></div>`,2400);snd("t3")}},mode==="local"?300:1500)}
+  const e=f&&$(f);if(e&&!e.disabled)e.focus({preventScroll:true});const got=(v.free?.id||0)+(v.found?.id||0);
+  if(got&&got!==freeSeen&&on){freeSeen=got;const f=v.free&&v.drawn===0&&v.plays===0?v.free:null,w=v.found&&v.drawn===0&&v.plays===0?v.found:null;
+    if(f||w)setTimeout(()=>{if(V?.turn===V?.me&&!V.fin&&V.drawn===0&&V.plays===0){show(`<div class="duel solo"><div class="ro2">${who(V.me,"hop")}${f?`<div class="cd">${card(f.k)}</div>`:`<div class="cd">${GEM}</div>`}</div>${w?`<b>+${w.v} lost ${w.v===1?"gem":"gems"}!</b><p style="margin:0;font-weight:700">A Storm hit your rival. Half of their gems reach you.</p>`:""}${f?`<b>Free card!</b><p style="margin:0;font-weight:700">You're in last place, so you get help.</p>`:""}</div>`,2600);snd("t3")}},mode==="local"?300:1500)}
   ticking(v,q?q.can:on);bars(v);play(v.ev,v.P,v);if(!v.fin&&on&&!wasOn)emoOn=false;if(on&&!wasOn&&mode!=="local"&&!["start","win"].includes(v.ev.t))setTimeout(()=>snd("turn"),500);wasOn=on;
 }
 const why=(v,k)=>v.pend?"Wait a moment.":v.danger?"Not during a Storm.":v.plays>=PLAYS?"You already played 2 cards.":k==="stop"?"You can already end your turn.":k==="raft"?"You need 2 gems at risk.":k==="seagull"?"Rivals have no cards.":"";
@@ -474,7 +479,7 @@ const HELP=[["Watch: 59 seconds",""],
 ["Cards against rivals",rows(["wave","seagull","block"])+"<p>You can play up to 2 action cards per turn. Keep your Block for a rival's turn.</p>"],
 ["The deck",(()=>{const D=[2,3,4,5,6].map(deckOf),R=(n,f)=>`<tr><td>${n}</td>${D.map(d=>`<td>${f(d)}</td>`).join("")}</tr>`;return`<div class="dw"><table class="dt"><tr><th>Players</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th></tr>${["storm","shell","pearl","anchor","lantern","block"].map(k=>R(C[k].n,d=>d.q[k])).join("")}${R("Action cards",d=>d.act)}${R("Cards at the start",d=>d.all)}</table><p>Everyone also starts with 1 Lantern and 2 action cards. The deck is shuffled once. Drawn cards don't come back, so count the Storms!</p></div>`})()],
 ["Good to know",`<ol><li>Rivals can't see what you draw. Only Storms are shown to everyone.</li><li>When a Storm hits, the next player picks up half of the lost gems.</li><li>If you're alone in last place, you get a free action card each turn.</li><li>You have 12 seconds to use a Block. A Block can be blocked too! There are none when you share one phone.</li><li>You can hold as many cards as you like. Equal cards share one pile.</li></ol>`]];
-let hp=0;function help(i){hp=i;const d=$("dl");$("dt").textContent=HELP[i][0];if(i)$("pg").innerHTML=HELP[i][1];else{$("pg").innerHTML=`<video id="vi" controls playsinline preload="none" poster="how-to-play.jpg?v=22" width="720" height="1280" aria-label="How to play, a short narrated video with captions"><source src="how-to-play.mp4?v=22" type="video/mp4"></video>`;$("vi").querySelector("source").onerror=()=>hp===0&&d.open&&help(1)}
+let hp=0;function help(i){hp=i;const d=$("dl");$("dt").textContent=HELP[i][0];if(i)$("pg").innerHTML=HELP[i][1];else{$("pg").innerHTML=`<video id="vi" controls playsinline preload="none" poster="how-to-play.jpg?v=23" width="720" height="1280" aria-label="How to play, a short narrated video with captions"><source src="how-to-play.mp4?v=23" type="video/mp4"></video>`;$("vi").querySelector("source").onerror=()=>hp===0&&d.open&&help(1)}
   $("pn").textContent=`${i+1} of ${HELP.length}`;$("pb").disabled=!i;$("px").textContent=i===HELP.length-1?"Done":i?"Next":"Read the rules";if(!d.open)d.showModal()}
 $("pb").onclick=()=>help(hp-1);$("px").onclick=()=>hp===HELP.length-1?$("dl").close():help(hp+1);$("ce").onclick=()=>$("dl").close();$("dl").onclose=()=>{$("vi")?.pause();$("pg").innerHTML=""};
 /* Load the newest version by itself, but never in the middle of a game */

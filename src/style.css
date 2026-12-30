@@ -60,3 +60,6 @@ dialog{background:var(--n2);color:var(--f);border:2px solid var(--n3);border-rad
 @keyframes pcin{from{transform:translateY(70vh) scale(.4)}}@keyframes pcout{to{transform:translateY(70vh) scale(.4);opacity:0}}@keyframes turn{from{transform:none}}
 /* Drawn reactions are as big as the emoji */
 .em svg,.emo span svg{width:1em!important;height:1em;margin:0 auto!important}.em{display:grid;place-items:center}.emo span svg{margin:.06em auto!important}
+/* The bonus is always shown apart from the gems found */
+.bc{background:var(--y);color:#14263a;border-radius:8px;padding:3px 7px;font-size:13px;white-space:nowrap}#fx .bn{font-size:26px;color:#8fd66b}
+#fx .duel p{text-align:center;text-wrap:balance}
