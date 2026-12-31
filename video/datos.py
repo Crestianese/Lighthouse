@@ -7,7 +7,7 @@ A=os.path.dirname(os.path.abspath(__file__))
 def leer():
     with sync_playwright() as p:
         b=p.chromium.launch(executable_path=os.environ.get('CHROME') or None);g=b.new_page();g.add_init_script('window.BROKERS=[]');g.goto('file://'+os.path.dirname(A)+'/index.html')
-        return g.evaluate('''()=>{const G=newGame(["A","B"]),T=G.d.filter(k=>k==="storm").length;return {maximo:MAX,meta:[2,3,4,5,6].map(goal),vidas:G.P[0].light,mazo:[2,3,4,5,6].map(n=>deckOf(n).all),tormentas:[2,3,4,5,6].map(n=>DECK(n).storm),riesgo:Math.round(100*T/G.d.length),mano_inicial:G.P[0].hand.length,limite_mano:HAND,acciones_por_turno:PLAYS,premio:[4,6].map(bold),jugada:MOVE/1000,bloqueo:BLOCK/1000,cartas:Object.fromEntries(Object.entries(C).map(([k,c])=>[k,c.n+": "+c.d]))}}''')
+        return g.evaluate('''()=>{const G=newGame(["A","B"]),T=G.d.filter(k=>k==="storm").length;return {maximo:MAX,meta:[2,3,4,5,6].map(goal),equipos:[4,6].map(n=>TGOAL[n]),vidas:G.P[0].light,mazo:[2,3,4,5,6].map(n=>deckOf(n).all),tormentas:[2,3,4,5,6].map(n=>DECK(n).storm),riesgo:Math.round(100*T/G.d.length),mano_inicial:G.P[0].hand.length,limite_mano:HAND,acciones_por_turno:PLAYS,premio:[4,6].map(bold),jugada:MOVE/1000,bloqueo:BLOCK/1000,cartas:Object.fromEntries(Object.entries(C).map(([k,c])=>[k,c.n+": "+c.d]))}}''')
 def palabras(n):
     U='zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen'.split();D='_ _ twenty thirty forty fifty sixty seventy eighty ninety'.split()
     return U[n] if n<20 else D[n//10]+('-'+U[n%10] if n%10 else '') if n<100 else str(n)

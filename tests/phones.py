@@ -21,6 +21,7 @@ with browser() as b:
         for g in(a,B):g.evaluate('REACT.forEach(e=>{const o={id:rnd(6),p:V.me,e};net.role==="host"?net.relay(o):(emote(o),net.emo(o))})');g.wait_for_timeout(900)
         ok('every reaction arrives, both ways',all(g.evaluate('LOG.length')==2*n for g in D),[g.evaluate('LOG.length') for g in D])
         D,_=room(['P%d'%i for i in range(6)]);ok('6 phones, whole game',play(D))
+        D,_=room(['P%d'%i for i in range(4)],teams=True);ok('4 phones in teams, mixed partners',play(D) and all(g.evaluate('V.tm') for g in D));ok('everyone sees the same winner',len({g.evaluate('app.querySelector(".i h2").textContent') for g in D})==2 or a.evaluate('G.fin.w.length')==4)
     with phones(b,fast=True) as(dev,room):
         D,_=room(['Ana','Ben']);a,B=D
         def setup(js):a.evaluate('()=>{G.pend=null;G.danger=false;G.plays=0;G.min=1;G.drawn=0;G.pot=0;'+js+';clk=null;refresh()}');B.wait_for_timeout(250)

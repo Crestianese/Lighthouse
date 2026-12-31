@@ -1,6 +1,6 @@
 # Lighthouse Storm
 
-An original push-your-luck card game for 2 to 6 players. Grab gems, and stop before the storm!
+An original push-your-luck card game for 2 to 6 players, alone or in teams. Grab gems, and stop before the storm!
 
 ## Play
 
@@ -29,7 +29,7 @@ The game is made of parts in `src/`. `index.html` is built from them, so don't e
 2. `python3 tools/go.py plan` says which parts changed, which tests they need, and if the video must change.
 3. `python3 tools/go.py publish "what changed"` builds, runs only those tests, redraws only the video scenes that changed, raises the version and publishes.
 
-If you change the messages sent between phones, also change `lighthouse-storm/v12/` in `src/network.js`, so old and new versions don't mix.
+If you change the messages sent between phones, also change `lighthouse-storm/v13/` in `src/network.js`, so old and new versions don't mix.
 
 ## Files
 

@@ -95,6 +95,14 @@
    ]
   },
   {
+   "id": "equipos",
+   "titulo": "Play in teams",
+   "voz": [
+    "With four or six players, you can play in teams.",
+    "Add up your gems, and save your partner with a lantern!"
+   ]
+  },
+  {
    "id": "victoria",
    "titulo": "Most gems wins",
    "voz": [

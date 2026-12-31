@@ -63,3 +63,8 @@ dialog{background:var(--n2);color:var(--f);border:2px solid var(--n3);border-rad
 /* The bonus is always shown apart from the gems found */
 .bc{background:var(--y);color:#14263a;border-radius:8px;padding:3px 7px;font-size:13px;white-space:nowrap}#fx .bn{font-size:26px;color:#8fd66b}
 #fx .duel p{text-align:center;text-wrap:balance}
+/* Teams */
+.t0{--tc:#4fc3c7}.t1{--tc:#ff7a59}.li .t0,.li .t1{border-color:var(--tc)}.li .t0 span,.li .t1 span{color:var(--tc)}.op .t0,.op .t1{box-shadow:inset 0 4px 0 var(--tc)}.op .t0.on,.op .t1.on{border-color:var(--y)}.tl{color:var(--tc);font-weight:700;font-size:12px;line-height:1.2}
+.rv{display:flex;align-items:center;gap:8px;font-size:13px;line-height:1}.rv .pb{flex:1;height:9px;border-width:1px}.rv b{color:var(--tc)}
+@media(max-height:640px){.op.many .tl+.sm{display:none}.gm:has(.rv) .op.many>div{padding-block:2px}}
+@media(max-height:480px) and (orientation:landscape){.op.many .tl{display:none}}

@@ -1,7 +1,7 @@
 /* ---------- Messages between phones ----------
    Phones talk through public MQTT servers, all at once, so one can fail.
    Everything about a game is encrypted between the host and each player. */
-const BROKERS=window.BROKERS||["wss://broker.emqx.io:8084/mqtt","wss://test.mosquitto.org:8081/mqtt","wss://broker.hivemq.com:8884/mqtt"],PFX="lighthouse-storm/v12/";
+const BROKERS=window.BROKERS||["wss://broker.emqx.io:8084/mqtt","wss://test.mosquitto.org:8081/mqtt","wss://broker.hivemq.com:8884/mqtt"],PFX="lighthouse-storm/v13/";
 const enc=new TextEncoder(),dec=new TextDecoder(),rnd=(n=9)=>[...crypto.getRandomValues(new Uint8Array(n))].map(x=>x.toString(36).padStart(2,"0")).join("");
 const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b))),un64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 function makeBus(onup){
@@ -27,19 +27,21 @@ const seal=async(a,o)=>{const i=crypto.getRandomValues(new Uint8Array(12));retur
 const unseal=async(a,m)=>JSON.parse(dec.decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:un64(m.i)},a,un64(m.d))));
 const topicOf=async c=>b64(await crypto.subtle.digest("SHA-256",enc.encode("ls6"+c))).replace(/[^A-Za-z0-9]/g,"").slice(0,16);
 const ABC="ABCDEFGHJKMNPQRSTUVWXYZ23456789",isCode=c=>typeof c==="string"&&/^[A-Z2-9]{5}$/.test(c),awake=()=>navigator.wakeLock?.request("screen").catch(()=>{});
-const NONET="No connection. Check this phone's internet and try again.",store=o=>{try{o?localStorage.setItem("ls-room12",JSON.stringify({...o,at:Date.now()})):localStorage.removeItem("ls-room12")}catch{}},stored=()=>{try{const s=JSON.parse(localStorage.getItem("ls-room12"));return s&&isCode(s.code)&&Date.now()-s.at<3*36e5?s:null}catch{return null}};
+const NONET="No connection. Check this phone's internet and try again.",store=o=>{try{o?localStorage.setItem("ls-room13",JSON.stringify({...o,at:Date.now()})):localStorage.removeItem("ls-room13")}catch{}},stored=()=>{try{const s=JSON.parse(localStorage.getItem("ls-room13"));return s&&isCode(s.code)&&Date.now()-s.at<3*36e5?s:null}catch{return null}};
 let net=null;
 function hang(){if(!net)return;const N=net;net=null;N.dead=true;(N.timers||[]).forEach(clearInterval);N.bus.end()}
+/* Teams are on only while 4 or 6 people are in the room */
+const teamsOn=N=>!!N.tm&&teamable(N.role==="host"?N.seats.length:N.names.length);
 /* Host */
 async function host(open,old){
   hang();mode="host";off="";const code=old?.code||[...crypto.getRandomValues(new Uint8Array(5))].map(x=>ABC[x%ABC.length]).join("");
-  const N=net={role:"host",code,open,seats:old?old.seats.map(s=>({...s,last:0})):[{name:me}],who:new Map(),rev:Date.now(),timers:[]};
+  const N=net={role:"host",code,open,tm:!!old?.tm,seats:old?old.seats.map(s=>({...s,last:0})):[{name:me}],who:new Map(),rev:Date.now(),timers:[]};
   const info=()=>N.open&&N.bus.pub("info",{code,name:N.seats[0].name,n:N.seats.length,on:!!G});let lastInfo=0;
   N.bus=makeBus(()=>{if(net!==N)return;if(!V)lobby();info()});if(old){G=old.G;if(G){lastEv=G.ev.id;for(const i in seenPts)delete seenPts[i]}}G?refresh():lobby();awake();
   try{N.kp=await keys();N.topic=await topicOf(code)}catch{return home("This browser can't play online. Open the game from its web link.")}if(N.dead)return;
   const send=async(id,o)=>{const w=N.who.get(id);if(w){const m=await seal(w.a,o);if(!N.dead)N.bus.pub("g/"+id,{t:"e",...m})}};
   const away=()=>N.seats.filter((s,i)=>i&&G&&Date.now()-s.last>15000).map(s=>s.name);
-  N.push=()=>{clock();const aw=away();off=aw.length?`${aw.join(" and ")} ${aw.length>1?"are":"is"} away. The computer is helping.`:"";N.seats.forEach((s,i)=>{if(i&&s.id)send(s.id,{t:"s",rev:++N.rev,ack:s.q||0,emos:N.emos.filter(x=>Date.now()-x.at<9000).map(({id,p,e})=>({id,p,e})),off:aw.filter(n=>n!==s.name).length?off:"",names:N.seats.map(x=>x.name),v:G?timed(viewOf(G,i)):null,left:clk?clk.end-Date.now():0})});store({role:"host",code,open:N.open,G,seats:N.seats.map(({name,key})=>({name,key}))})};
+  N.push=()=>{clock();const aw=away();off=aw.length?`${aw.join(" and ")} ${aw.length>1?"are":"is"} away. The computer is helping.`:"";N.seats.forEach((s,i)=>{if(i&&s.id)send(s.id,{t:"s",rev:++N.rev,ack:s.q||0,emos:N.emos.filter(x=>Date.now()-x.at<9000).map(({id,p,e})=>({id,p,e})),off:aw.filter(n=>n!==s.name).length?off:"",names:N.seats.map(x=>x.name),tm:teamsOn(N),v:G?timed(viewOf(G,i)):null,left:clk?clk.end-Date.now():0})});store({role:"host",code,open:N.open,tm:N.tm,G,seats:N.seats.map(({name,key})=>({name,key}))})};
   N.emos=[];N.relay=o=>{if(N.emos.some(x=>x.id===o.id))return;N.emos=[...N.emos.filter(x=>Date.now()-x.at<9000),{...o,at:Date.now()}].slice(-8);emote(o);N.tell({t:"emo",o})};
   N.tell=o=>N.seats.forEach((s,i)=>i&&s.id&&send(s.id,o));
   N.bus.on("ask",()=>{if(N.open&&Date.now()-lastInfo>900){lastInfo=Date.now();setTimeout(info,Math.random()*400)}});
@@ -65,7 +67,7 @@ async function join(code,key=rnd(12)){
   N.bus.on("g/"+N.id,async d=>{if(net!==N)return;if(d.t==="rehi"){if(N.a){N.a=null;N.in=false;N.hello()}return}
     if(d.t==="wel"&&!N.a){try{N.a=await secretWith(N.kp.k,d.pub)}catch{return}return N.hello()}if(d.t!=="e"||!N.a)return;let m;try{m=await unseal(N.a,d)}catch{return}if(net!==N)return;N.rx=Date.now();
     if(m.t==="no")return home(m.no);if(m.t==="end")return home("The host closed the room.");if(m.t==="emo"){N.mine=N.mine.filter(x=>x.id!==m.o?.id);return emote(m.o)}
-    if(m.t==="s"&&m.rev>N.rev){if(Array.isArray(m.emos)&&V)m.emos.forEach(o=>{N.mine=N.mine.filter(x=>x.id!==o?.id);emote(o)});N.rev=m.rev;N.in=true;N.names=m.names;if(N.move&&m.ack>=N.move.q)N.move=null;N.q=Math.max(N.q,m.ack);store({role:"guest",code,key});const j=JSON.stringify([m.v,m.off]);if(j===N.old&&V)return;N.old=j;off=m.off;if(m.v){if(m.v.tid!==myTid){myTid=m.v.tid;myEnd=Date.now()+(+m.left||0)}V=m.v;draw()}else{V=null;lobby()}}});
+    if(m.t==="s"&&m.rev>N.rev){if(Array.isArray(m.emos)&&V)m.emos.forEach(o=>{N.mine=N.mine.filter(x=>x.id!==o?.id);emote(o)});N.rev=m.rev;N.in=true;N.names=m.names;N.tm=m.tm===true;if(N.move&&m.ack>=N.move.q)N.move=null;N.q=Math.max(N.q,m.ack);store({role:"guest",code,key});const j=JSON.stringify([m.v,m.off]);if(j===N.old&&V)return;N.old=j;off=m.off;if(m.v){if(m.v.tid!==myTid){myTid=m.v.tid;myEnd=Date.now()+(+m.left||0)}V=m.v;draw()}else{V=null;lobby()}}});
   N.mine=[];N.emo=o=>{N.mine.push({...o,at:Date.now()});say({a:"emo",id:o.id,e:o.e})};
   N.do=m=>{if(N.move)return;N.move={a:"move",q:++N.q,m};say(N.move)};
   N.hello();N.timers.push(setInterval(()=>{const now=Date.now();if(!N.in){N.hello();if(now-N.t0>16000&&!V){if(!N.bus.up()&&now-N.t0>40000)return home(NONET);if(N.bus.up()&&!N.slow){N.slow=true;off="No answer yet. Check the code, or ask the host to go back to the game. We'll keep trying.";lobby()}}}else{if(N.move)say(N.move);N.mine=N.mine.filter(x=>now-x.at<9000);N.mine.forEach(o=>say({a:"emo",id:o.id,e:o.e}))}

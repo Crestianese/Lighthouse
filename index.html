@@ -68,13 +68,18 @@ dialog{background:var(--n2);color:var(--f);border:2px solid var(--n3);border-rad
 /* The bonus is always shown apart from the gems found */
 .bc{background:var(--y);color:#14263a;border-radius:8px;padding:3px 7px;font-size:13px;white-space:nowrap}#fx .bn{font-size:26px;color:#8fd66b}
 #fx .duel p{text-align:center;text-wrap:balance}
+/* Teams */
+.t0{--tc:#4fc3c7}.t1{--tc:#ff7a59}.li .t0,.li .t1{border-color:var(--tc)}.li .t0 span,.li .t1 span{color:var(--tc)}.op .t0,.op .t1{box-shadow:inset 0 4px 0 var(--tc)}.op .t0.on,.op .t1.on{border-color:var(--y)}.tl{color:var(--tc);font-weight:700;font-size:12px;line-height:1.2}
+.rv{display:flex;align-items:center;gap:8px;font-size:13px;line-height:1}.rv .pb{flex:1;height:9px;border-width:1px}.rv b{color:var(--tc)}
+@media(max-height:640px){.op.many .tl+.sm{display:none}.gm:has(.rv) .op.many>div{padding-block:2px}}
+@media(max-height:480px) and (orientation:landscape){.op.many .tl{display:none}}
 </style></head><body><div id="app"></div><div id="fx" aria-hidden="true"></div><div id="fx2" aria-hidden="true"></div>
 <dialog id="dl" aria-labelledby="dt"><div class="hd"><h2 id="dt"></h2><button class="s" id="ce" aria-label="Close">✕</button></div><div id="pg"></div><div class="nav"><button class="s" id="pb">Back</button><span id="pn"></span><button id="px">Next</button></div></dialog>
 <dialog id="tg" aria-labelledby="tt"><h2 id="tt">Choose a rival</h2><div id="tb" style="display:grid;gap:10px;margin-top:14px"></div></dialog>
 <script>
 "use strict";
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";"),clean=s=>String(s??"").replace(/\s+/g," ").trim().slice(0,14);
-const app=$("app");const VERSION=23;let G=null,V=null,mode="",seen=-1,me="",off="";try{me=localStorage.getItem("ls-name")||""}catch{}
+const app=$("app");const VERSION=24;let G=null,V=null,mode="",seen=-1,me="",off="";try{me=localStorage.getItem("ls-name")||""}catch{}
 /* No zoom: iPhones ignore the page setting, so two-finger gestures are stopped here too */
 for(const t of["gesturestart","gesturechange","gestureend"])document.addEventListener(t,e=>e.preventDefault(),{passive:false});
 document.addEventListener("touchmove",e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
@@ -125,53 +130,58 @@ const MAX=6,KIND=["storm","shell","pearl","anchor","lantern","block","stop","spy
 const DECK=(n,b=true)=>{const q=Object.fromEntries(KIND.map((k,i)=>[k,COUNT[n-2][i]]));if(!b){["spyglass","compass","raft"].forEach((k,i)=>q[k]+=Math.floor((q.block+2-i)/3));q.block=0}return q};
 let EV=Date.now()%1e9;const event=(G,t,o)=>G.ev={id:++EV,t,...o};
 const mix=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-function newGame(names,b=true){
+/* Teams, for 4 or 6 players: every other seat is on the same team, and their gems count together */
+const TEAMS=["Blue team","Orange team"],TGOAL={4:40,6:45},teamable=n=>n===4||n===6;
+const same=(G,a,b)=>G.tm?a%2===b%2:a===b,score=(G,i)=>G.P.reduce((s,x,k)=>s+(same(G,i,k)?x.pts:0),0),goalOf=G=>G.tm?TGOAL[G.P.length]:goal(G.P.length);
+/* Whose Lantern can stop the Storm: your own first, then a partner's. -1 if nobody has one */
+const lamp=(G,p)=>G.P[p].hand.includes("lantern")?p:G.P.findIndex((x,i)=>i!==p&&same(G,i,p)&&!x.out&&x.hand.includes("lantern"));
+function newGame(names,b=true,tm=false){
   const n=names.length,q=DECK(n,b),d=[];for(const k in q)for(let i=0;i<q[k];i++)d.push(k);mix(d);
   const P=names.map(name=>({name,light:3,pts:0,hand:["lantern"],out:false,extra:0,peek:[],note:""}));
   for(const p of P)while(p.hand.length<3){const i=d.findIndex(k=>C[k].t==="Action");p.hand.push(d.splice(i,1)[0])}
-  const G={d,P,turn:0,start:0,final:false,gift:0,kept:0,pot:0,min:1,drawn:0,plays:0,danger:false,last:null,hid:-1,n:0,fin:null,pend:null,pub:""};
+  const G={d,P,turn:0,start:0,final:false,gift:0,kept:0,pot:0,min:1,drawn:0,plays:0,danger:false,last:null,hid:-1,n:0,fin:null,pend:null,pub:"",tm:!!tm&&teamable(n)};
   G.turn=G.start=Math.floor(Math.random()*n);say(G,-1,"",`${P[G.turn].name} goes first. The deck has ${G.d.length} cards, and ${q.storm} are Storms.`);event(G,"start");return G;
 }
 const alive=G=>G.P.map((_,i)=>i).filter(i=>!G.P[i].out);
 function say(G,p,mine,all){G.pub=all;G.P.forEach((x,i)=>x.note=i===p?mine:all)}
-function best(G,why){const L=alive(G),sc=i=>G.P[i].pts*10+G.P[i].light,mx=Math.max(...L.map(sc));end(G,L.filter(i=>sc(i)===mx),why)}
+function best(G,why){const L=alive(G),sc=i=>score(G,i)*20+G.P.reduce((s,x,k)=>s+(same(G,i,k)?x.light:0),0),mx=Math.max(...L.map(sc));end(G,L.filter(i=>sc(i)===mx),why)}
 function next(G){const from=G.turn;G.P[G.turn].peek=[];const gift=G.gift;G.gift=0;let round=false;do{G.turn=(G.turn+1)%G.P.length;if(G.turn===G.start)round=true}while(G.P[G.turn].out);
   if(round&&G.final)return best(G,"The last round is over.");const j=G.P[G.turn];G.drawn=G.plays=G.kept=0;G.pot=gift;G.min=1+j.extra;j.extra=0;
-  if(gift){G.found={p:G.turn,v:gift,id:++EV};j.note+=` You picked up ${gm(gift)} that ${G.P[from].name} lost!`}
-  if(G.P.every(x=>x===j||x.out||x.pts>j.pts)&&j.hand.length<HAND){const i=G.d.findIndex(k=>C[k].t==="Action");if(i>=0){const k=G.d.splice(i,1)[0];j.hand.push(k);G.free={p:G.turn,k,id:++EV};j.note+=` You're last, so you get a free ${C[k].n}.`}}}
+  if(gift){G.found={p:G.turn,v:gift,id:++EV,a:same(G,from,G.turn)};j.note+=` You picked up ${gm(gift)} that ${G.P[from].name} lost!`}
+  if(G.P.every(x=>x===j||x.out||x.pts>j.pts)&&!(G.tm&&score(G,G.turn)>=score(G,G.turn+1))&&j.hand.length<HAND){const i=G.d.findIndex(k=>C[k].t==="Action");if(i>=0){const k=G.d.splice(i,1)[0];j.hand.push(k);G.free={p:G.turn,k,id:++EV};j.note+=` You're last, so you get a free ${C[k].n}.`}}}
 function bank(G){const j=G.P[G.turn],b=G.pot+(G.pot?bold(G.drawn):0);j.pts+=b;G.pot=0;return b}
-function end(G,w,why){G.fin={w,why};G.danger=false;event(G,"win",{w})}
-const rivals=(G,p,k)=>alive(G).filter(i=>i!==p&&(k!=="seagull"||G.P[i].hand.length));
+function end(G,w,why){if(G.tm)w=G.P.map((_,i)=>i).filter(i=>w.some(k=>same(G,i,k)));G.fin={w,why};G.danger=false;event(G,"win",{w})}
+const rivals=(G,p,k)=>alive(G).filter(i=>!same(G,i,p)&&(k!=="seagull"||G.P[i].hand.length));
 const canPlay=(G,p,k)=>!G.fin&&!G.pend&&!(k==="stop"&&G.drawn>=G.min)&&!G.danger&&G.turn===p&&G.plays<PLAYS&&C[k].t==="Action"&&!(k==="seagull"&&!rivals(G,p,k).length)&&!(k==="compass"&&G.d.length<2)&&!(k==="raft"&&G.pot<2);
 function act(G,p,m){
   if(G.fin||!m)return;
   if(G.pend){const q=G.pend;if(m.a==="time"&&p===-1)return settle(G,q);if(!q.ask.includes(p))return;
     if(m.a==="block"){const j=G.P[p],i=j.hand.indexOf("block");if(i<0)return;j.hand.splice(i,1);G.n++;G.last="block";G.hid=-1;const c=q.n?"Block":C[q.k].n,to=q.n?q.by:q.p;event(G,"block",{p,to,k:q.n?"block":q.k});
       say(G,p,`You blocked ${G.P[to].name}'s ${c}!`,`${j.name} blocked ${G.P[to].name}'s ${c}!`);G.P[to].note=`${j.name} blocked your ${c}!`;
-      q.n++;q.by=p;q.id=++EV;q.ask=alive(G).filter(i=>i!==p&&G.P[i].hand.includes("block"));if(!q.ask.length)settle(G,q);return}
+      q.n++;q.by=p;q.id=++EV;q.ask=alive(G).filter(i=>!same(G,i,p)&&G.P[i].hand.includes("block"));if(!q.ask.length)settle(G,q);return}
     if(m.a==="pass"){q.ask=q.ask.filter(i=>i!==p);if(!q.ask.length)settle(G,q)}return}
   if(p!==G.turn)return;const j=G.P[p],N=j.name;
   if(m.a==="draw"&&!G.danger){
     const k=G.d.shift();G.drawn++;G.n++;G.last=k;G.hid=k==="storm"?-1:p;j.peek.shift();
-    event(G,k==="storm"?"storm":"draw",{p});if(k==="storm"){G.danger=true;say(G,p,j.hand.includes("lantern")?"You drew a Storm! Block it with your Lantern?":"You drew a Storm, and you have no Lantern.",`${N} hit a Storm!`);return}
+    event(G,k==="storm"?"storm":"draw",{p});if(k==="storm"){G.danger=true;{const l=lamp(G,p);say(G,p,l<0?"You drew a Storm, and you have no Lantern.":l===p?"You drew a Storm! Block it with your Lantern?":`You drew a Storm! ${G.P[l].name} can save you with a Lantern.`,`${N} hit a Storm!`)}return}
     if(C[k].v){G.pot+=C[k].v;say(G,p,`You found ${C[k].n.toLowerCase()}!`,`${N} drew a card.`);
       if(!G.d.some(x=>C[x].v)){bank(G);best(G,"All the gems have been found.")}}
     else if(j.hand.length>=HAND)say(G,p,`Your hand is full, so the ${C[k].n} is lost.`,`${N} drew a card.`);
     else{j.hand.push(k);G.kept++;say(G,p,`You got a card: ${C[k].n}.`,`${N} drew a card.`)}
   }else if((m.a==="shield"||m.a==="hit")&&G.danger){
-    const i=j.hand.indexOf("lantern");if(m.a==="shield"&&i<0)return;
+    const l=lamp(G,p);if(m.a==="shield"&&l<0)return;
     G.danger=false;
-    if(m.a==="shield"){event(G,"shield",{p});j.hand.splice(i,1);say(G,p,"Your Lantern blocked the Storm!",`${N} blocked a Storm with a Lantern.`)}
+    if(m.a==="shield"){const L=G.P[l];event(G,"shield",{p,by:l});L.hand.splice(L.hand.indexOf("lantern"),1);if(l===p)say(G,p,"Your Lantern blocked the Storm!",`${N} blocked a Storm with a Lantern.`);else{say(G,p,`${L.name} saved you with a Lantern!`,`${L.name} saved ${N} with a Lantern.`);L.note=`Your Lantern saved ${N}!`}}
     else{event(G,"hit",{p,w:j.light===1});const lost=G.pot;j.light--;G.gift=Math.floor(lost/2);G.pot=0;
       if(j.light)say(G,p,`You lost 1 life and ${gm(lost)}.`,`${N} lost 1 life and the gems at risk.`);
-      else{j.out=true;j.hand=[];j.peek=[];say(G,p,"You have no lives left. You're out!",`${N} has no lives left and is out!`);const L=alive(G);if(L.length===1)return end(G,L,`${N} has no lives left.`)}next(G)}
+      else{j.out=true;j.hand=[];j.peek=[];say(G,p,"You have no lives left. You're out!",`${N} has no lives left and is out!`);const L=alive(G);if(L.every(i=>same(G,i,L[0])))return end(G,L,G.tm?`The ${TEAMS[p%2]} has no lives left.`:`${N} has no lives left.`)}next(G)}
   }else if(m.a==="save"&&!G.danger&&G.drawn>=G.min){
     const x=G.pot?bold(G.drawn):0,b=bank(G);const how=x?`: ${b-x} + ${x} bonus for drawing ${G.drawn} cards`:"";event(G,"save",{p,v:b,b:x});say(G,p,`You kept ${gm(b)}${how}.`,`${N} kept ${gm(b)}${how}.`);
     reach(G,j);next(G)
   }else if(m.a==="play"){
     const k=j.hand[m.i];if(!k||k!==m.k||!canPlay(G,p,k))return;const need=k==="seagull"||k==="wave",r=G.P[m.to];
     if(need&&!rivals(G,p,k).includes(m.to))return;
-    j.hand.splice(m.i,1);G.plays++;G.n++;G.last=k;G.hid=-1;const q={id:++EV,p,k,to:need?m.to:null,n:0,by:-1,ask:alive(G).filter(i=>i!==p&&G.P[i].hand.includes("block"))};
+    j.hand.splice(m.i,1);G.plays++;G.n++;G.last=k;G.hid=-1;const q={id:++EV,p,k,to:need?m.to:null,n:0,by:-1,ask:alive(G).filter(i=>!same(G,i,p)&&G.P[i].hand.includes("block"))};
     if(q.ask.length){G.pend=q;event(G,"ask",{p,k,to:q.to});say(G,p,`You play ${C[k].n}. Will anyone block it?`,`${N} plays ${C[k].n}${need?" on "+r.name:""}.`);if(need)r.note=`${N} plays ${C[k].n} on you!`;return}
     fire(G,q)
   }
@@ -188,12 +198,12 @@ function fire(G,{p,k,to,n}){
     if(k==="seagull"&&r.hand.length){const x=r.hand.splice(Math.floor(Math.random()*r.hand.length),1)[0];j.hand.push(x);say(G,p,`You stole a ${C[x].n}.`,`${N} stole a card from ${r.name}.`);r.note=`${N} stole your ${C[x].n}.`}
   }
 }
-function reach(G,j){if(j.pts>=goal(G.P.length)&&!G.final){G.final=true;G.pub+=" Last round!";G.P.forEach(x=>x.note+=" Last round!")}}
+function reach(G,j){if(score(G,G.P.indexOf(j))>=goalOf(G)&&!G.final){G.final=true;G.pub+=" Last round!";G.P.forEach(x=>x.note+=" Last round!")}}
 /* Who plays after this turn. -1 when the game ends with this turn */
 function nextOf(G){if(G.fin)return -1;let i=G.turn,round=false;do{i=(i+1)%G.P.length;if(i===G.start)round=true}while(G.P[i].out);return round&&G.final?-1:i}
 /* What one player is allowed to see */
-const viewOf=(G,p)=>({me:p,turn:G.turn,pot:p===G.turn||G.fin?G.pot:null,min:G.min,pend:G.pend&&{id:G.pend.id,p:G.pend.p,k:G.pend.k,to:G.pend.to,n:G.pend.n,by:G.pend.by,can:G.pend.ask.includes(p)},drawn:G.drawn,plays:G.plays,danger:G.danger,n:G.n,ev:G.ev,fin:G.fin,final:G.final,left:G.d.length,storms:G.d.filter(k=>k==="storm").length,risk:p===G.turn&&G.d.length?Math.round(100*G.d.filter(k=>k==="storm").length/G.d.length):0,goal:goal(G.P.length),
-  last:G.hid>=0&&G.hid!==p?"back":G.last,hand:G.P[p].hand.map(k=>({k,ok:canPlay(G,p,k),to:canPlay(G,p,k)?rivals(G,p,k):[]})),peek:G.P[p].peek,next:nextOf(G),found:G.found?.p===p?{v:G.found.v,id:G.found.id}:null,free:G.free?.p===p?{k:G.free.k,id:G.free.id}:null,note:G.P[p].note,
+const viewOf=(G,p)=>({me:p,turn:G.turn,pot:p===G.turn||G.fin?G.pot:null,min:G.min,pend:G.pend&&{id:G.pend.id,p:G.pend.p,k:G.pend.k,to:G.pend.to,n:G.pend.n,by:G.pend.by,can:G.pend.ask.includes(p)},drawn:G.drawn,plays:G.plays,danger:G.danger,n:G.n,ev:G.ev,fin:G.fin,final:G.final,left:G.d.length,storms:G.d.filter(k=>k==="storm").length,risk:p===G.turn&&G.d.length?Math.round(100*G.d.filter(k=>k==="storm").length/G.d.length):0,goal:goalOf(G),tm:G.tm,lamp:G.danger&&p===G.turn?lamp(G,p):-1,
+  last:G.hid>=0&&G.hid!==p?"back":G.last,hand:G.P[p].hand.map(k=>({k,ok:canPlay(G,p,k),to:canPlay(G,p,k)?rivals(G,p,k):[]})),peek:G.P[p].peek,next:nextOf(G),found:G.found?.p===p?{v:G.found.v,id:G.found.id,a:G.found.a}:null,free:G.free?.p===p?{k:G.free.k,id:G.free.id}:null,note:G.P[p].note,
   P:G.P.map((x,i)=>({name:x.name,light:x.light,out:x.out,pts:x.pts,cards:x.hand.length-(i===G.turn&&i!==p&&!G.fin?Math.min(G.kept,x.hand.length):0)}))});
 
 const deckOf=n=>{const q=DECK(n),all=Object.values(q).reduce((a,b)=>a+b)-2*n;return{q,all,act:Object.keys(q).filter(k=>C[k].t==="Action").reduce((a,k)=>a+q[k],0)-2*n}};
@@ -242,8 +252,8 @@ function sound(){quiet=!quiet;try{localStorage.setItem("ls-quiet",quiet?"1":"0")
 const calm=()=>matchMedia("(prefers-reduced-motion:reduce)").matches,fx=$("fx"),fx2=$("fx2");let fxT=0,lastEv=null,wasOn=false;const seenPts={};
 function show(html,ms,c=""){clearTimeout(fxT);fx.className=c;fx.innerHTML=html;fxT=setTimeout(()=>{fx.innerHTML="";fx.className=""},ms)}
 const shake=()=>{if(!calm())app.animate([0,-9,8,-6,4,0].map(x=>({transform:`translateX(${x}px)`})),{duration:380})};
-function versus(P){const n=P.length;
-  show(`<div class="vs" style="--p:${n}">${P.map((p,i)=>`<div class="bd ${i%2?"rt":""}" style="background:${INKS[i]};--h:${COL[i]};flex:1"><span class="ray"></span>${who(i)}<b>${esc(p.name)}</b></div>`).join("")}<div class="vv" style="top:${100*Math.floor(n/2)/n}%${n>4?";scale:.75":""}">VS</div><p class="dk">${deckOf(n).all} cards in the deck, ${deckOf(n).q.storm} Storms</p></div>`,3000,"tapme");snd("start")}
+function versus(P,tm){const n=P.length;
+  show(`<div class="vs" style="--p:${n}">${(tm?[...P.keys()].sort((a,b)=>a%2-b%2):[...P.keys()]).map((i,k)=>[P[i],i,k]).map(([p,i,k])=>`<div class="bd ${(tm?i:k)%2?"rt":""}" style="background:${INKS[tm?i%2:i]};--h:${COL[tm?i%2:i]};flex:1"><span class="ray"></span>${who(i)}<b>${esc(p.name)}</b></div>`).join("")}<div class="vv" style="top:${100*Math.floor(n/2)/n}%${n>4?";scale:.75":""}">VS</div><p class="dk">${deckOf(n).all} cards in the deck, ${deckOf(n).q.storm} Storms</p></div>`,3000,"tapme");snd("start")}
 function confetti(){if(calm())return;const c=document.createElement("canvas"),w=c.width=innerWidth,h=c.height=innerHeight,x=c.getContext("2d"),t0=performance.now();c.className="cf";fx.append(c);
   const B=Array.from({length:130},(_,i)=>({x:w*(i%2?.05:.95),y:h*.75,u:(i%2?1:-1)*(1+Math.random()*7)*w/420,v:-(7+Math.random()*13)*h/800,r:Math.random()*6,s:5+Math.random()*8,c:[...COL,"#fff"][i%5],d:Math.random()*500}));
   (function f(now){if(!c.isConnected)return;const t=now-t0;x.clearRect(0,0,w,h);for(const b of B){if(t<b.d)continue;b.x+=b.u;b.y+=b.v;b.v+=.3*h/800;b.u*=.985;b.r+=.12;x.save();x.translate(b.x,b.y);x.rotate(b.r);x.scale(1,Math.cos(b.r*2));x.fillStyle=b.c;x.fillRect(-b.s/2,-b.s/2,b.s,b.s*.6);x.restore()}requestAnimationFrame(f)})(t0)}
@@ -255,20 +265,20 @@ function peekShow(a){
 function play(ev,P,v){
   if(!ev||ev.id===lastEv)return;const first=lastEv===null;lastEv=ev.id;if(first&&ev.t!=="start")return;
   const N=i=>esc(P[i].name),me=v?.me,k=ev.k;
-  if(ev.t==="start")return versus(P);
+  if(ev.t==="start")return versus(P,v?v.tm:G?.tm);
   if(ev.t==="draw"){const c=v&&v.last!=="back"&&C[v.last]?.v;return snd(c?"t"+c:"draw")}
   if(ev.t==="storm"){snd("storm");shake();return show('<div class="fl"></div><svg class="bolt" viewBox="0 0 60 120"><path d="M36 0 6 66h20L16 120 56 46H34L48 0z" fill="#ffc93c"/></svg>',900)}
-  if(ev.t==="shield"){snd("shield");return show(`<div class="duel solo"><div class="gl">${who(ev.p)}</div><b>Blocked!</b></div>`,1300)}
+  if(ev.t==="shield"){snd("shield");return show(ev.by!==undefined&&ev.by!==ev.p?`<div class="duel solo"><div class="ro2"><div class="gl">${who(ev.p)}</div><div>${who(ev.by,"hop")}</div></div><b>Saved by ${N(ev.by)}!</b></div>`:`<div class="duel solo"><div class="gl">${who(ev.p)}</div><b>Blocked!</b></div>`,ev.by!==undefined&&ev.by!==ev.p?1900:1300)}
   if(ev.t==="hit"){snd("hit");shake();return show(`<div class="duel solo">${who(ev.p,"ouch")}<b class="bad">${ev.w?"Out!":"-1 life"}</b></div>`,1400)}
   if(ev.t==="save"){snd(ev.b?"bold":ev.v?"save":"draw");return ev.v?show(`<div class="duel solo">${who(ev.p,"hop")}<b>+${ev.v-ev.b} ${ev.v-ev.b===1?"gem":"gems"}</b>${ev.b?`<b class="bn">+${+ev.b} bonus</b>`:""}</div>`,ev.b?2000:1300):0}
   if(ev.t==="ask")return snd(v?.pend?.can?"turn":"draw");
   if(ev.t==="block"){snd("shield");return show(`<div class="duel"><div class="ro2"><div class="a">${who(ev.p,"hop")}<i>${N(ev.p)}</i></div><div class="a">${who(ev.to,"ouch")}<i>${N(ev.to)}</i></div><div class="cd wall">${card("block")}</div></div><b class="pop">${C[k].n} blocked!</b></div>`,1700)}
   if(ev.t==="play"){snd(k);if(k==="spyglass"&&ev.p===me&&v?.peek.length)return peekShow(v.peek);if(ev.back)setTimeout(()=>snd("shield"),250);const say=(ev.back?"Block blocked! ":"")+TXT[k];return ev.to==null?show(`<div class="duel solo"><div class="ro2">${who(ev.p,"hop")}<div class="cd">${card(k)}</div></div><b>${say}</b></div>`,ev.back?2000:1300):
     show(`<div class="duel"><div class="ro2"><div class="a">${who(ev.p,"lunge")}<i>${N(ev.p)}</i></div><div class="a">${who(ev.to,"flip ouch late")}<i>${N(ev.to)}</i></div><div class="cd fly">${card(k)}</div></div><b class="pop">${say}</b></div>`,ev.back?2200:1600)}
-  if(ev.t==="win"){const mine=mode==="local"||ev.w.includes(me);snd(mine?"win":"lose");show(`<div class="win"><span class="beam"></span><div class="ro2">${ev.w.map(i=>`<div class="a">${who(i,"champ")}<i>${N(i)}</i></div>`).join("")}</div><b>${mine?"Victory!":ev.w.map(N).join(" and ")+(ev.w.length>1?" win!":" wins!")}</b></div>`,mine?4600:3000,"tapme");if(mine)confetti()}
+  if(ev.t==="win"){const mine=mode==="local"||ev.w.includes(me);snd(mine?"win":"lose");show(`<div class="win"><span class="beam"></span><div class="ro2">${ev.w.map(i=>`<div class="a">${who(i,"champ")}<i>${N(i)}</i></div>`).join("")}</div><b>${mine&&!(v?.tm&&mode==="local")?"Victory!":(v?.tm?ev.w.length===P.length?"It's a tie!":TEAMS[ev.w[0]%2]+" wins!":ev.w.map(N).join(" and ")+(ev.w.length>1?" win!":" wins!"))}</b></div>`,mine?4600:3000,"tapme");if(mine)confetti()}
 }
-const bar=(x,i,goal,pot=0)=>`<div class="pb" role="progressbar" aria-label="${esc(x.name)}'s points" aria-valuemin="0" aria-valuemax="${goal}" aria-valuenow="${Math.min(goal,x.pts)}"><i data-bar="${i}" style="width:${Math.min(100,100*x.pts/goal)}%;background:${COL[i]}"></i>${pot?`<u style="width:${Math.min(100-Math.min(100,100*x.pts/goal),100*pot/goal)}%;background-color:${COL[i]}"></u>`:""}</div>`;
-function bars(v){v.P.forEach((x,i)=>{const e=app.querySelector(`[data-bar="${i}"]`),o=seenPts[i]??x.pts,w=p=>Math.min(100,100*p/v.goal)+"%";if(e&&o!==x.pts&&!calm())e.animate([{width:w(o)},{width:w(x.pts)}],{duration:700,easing:"ease-out"});seenPts[i]=x.pts});}
+const bar=(x,i,goal,pot=0)=>`<div class="pb" role="progressbar" aria-label="${esc(x.name)}'s points" aria-valuemin="0" aria-valuemax="${goal}" aria-valuenow="${Math.min(goal,x.pts)}"><i data-bar="${i}" style="width:${Math.min(100,100*x.pts/goal)}%;background:${COL[V?.tm?i%2:i]}"></i>${pot?`<u style="width:${Math.min(100-Math.min(100,100*x.pts/goal),100*pot/goal)}%;background-color:${COL[V?.tm?i%2:i]}"></u>`:""}</div>`;
+function bars(v){v.P.forEach((x,i)=>{const e=app.querySelector(`[data-bar="${i}"]`),n=tsum(v,i),o=seenPts[i]??n,w=p=>Math.min(100,100*p/v.goal)+"%";if(e&&o!==n&&!calm())e.animate([{width:w(o)},{width:w(n)}],{duration:700,easing:"ease-out"});seenPts[i]=n});}
 fx.onclick=()=>{if(fx.className==="tapme"){clearTimeout(fxT);fx.innerHTML="";fx.className=""}};
 for(const t of["touchend","pointerup","click","keydown"])addEventListener(t,wake,true);
 document.addEventListener("visibilitychange",()=>{if(!AC)return;if(document.visibilityState==="visible")wake();else{stale=true;AC.suspend().catch(()=>{})}});
@@ -276,7 +286,7 @@ document.addEventListener("visibilitychange",()=>{if(!AC)return;if(document.visi
 /* ---------- Messages between phones ----------
    Phones talk through public MQTT servers, all at once, so one can fail.
    Everything about a game is encrypted between the host and each player. */
-const BROKERS=window.BROKERS||["wss://broker.emqx.io:8084/mqtt","wss://test.mosquitto.org:8081/mqtt","wss://broker.hivemq.com:8884/mqtt"],PFX="lighthouse-storm/v12/";
+const BROKERS=window.BROKERS||["wss://broker.emqx.io:8084/mqtt","wss://test.mosquitto.org:8081/mqtt","wss://broker.hivemq.com:8884/mqtt"],PFX="lighthouse-storm/v13/";
 const enc=new TextEncoder(),dec=new TextDecoder(),rnd=(n=9)=>[...crypto.getRandomValues(new Uint8Array(n))].map(x=>x.toString(36).padStart(2,"0")).join("");
 const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b))),un64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 function makeBus(onup){
@@ -302,19 +312,21 @@ const seal=async(a,o)=>{const i=crypto.getRandomValues(new Uint8Array(12));retur
 const unseal=async(a,m)=>JSON.parse(dec.decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:un64(m.i)},a,un64(m.d))));
 const topicOf=async c=>b64(await crypto.subtle.digest("SHA-256",enc.encode("ls6"+c))).replace(/[^A-Za-z0-9]/g,"").slice(0,16);
 const ABC="ABCDEFGHJKMNPQRSTUVWXYZ23456789",isCode=c=>typeof c==="string"&&/^[A-Z2-9]{5}$/.test(c),awake=()=>navigator.wakeLock?.request("screen").catch(()=>{});
-const NONET="No connection. Check this phone's internet and try again.",store=o=>{try{o?localStorage.setItem("ls-room12",JSON.stringify({...o,at:Date.now()})):localStorage.removeItem("ls-room12")}catch{}},stored=()=>{try{const s=JSON.parse(localStorage.getItem("ls-room12"));return s&&isCode(s.code)&&Date.now()-s.at<3*36e5?s:null}catch{return null}};
+const NONET="No connection. Check this phone's internet and try again.",store=o=>{try{o?localStorage.setItem("ls-room13",JSON.stringify({...o,at:Date.now()})):localStorage.removeItem("ls-room13")}catch{}},stored=()=>{try{const s=JSON.parse(localStorage.getItem("ls-room13"));return s&&isCode(s.code)&&Date.now()-s.at<3*36e5?s:null}catch{return null}};
 let net=null;
 function hang(){if(!net)return;const N=net;net=null;N.dead=true;(N.timers||[]).forEach(clearInterval);N.bus.end()}
+/* Teams are on only while 4 or 6 people are in the room */
+const teamsOn=N=>!!N.tm&&teamable(N.role==="host"?N.seats.length:N.names.length);
 /* Host */
 async function host(open,old){
   hang();mode="host";off="";const code=old?.code||[...crypto.getRandomValues(new Uint8Array(5))].map(x=>ABC[x%ABC.length]).join("");
-  const N=net={role:"host",code,open,seats:old?old.seats.map(s=>({...s,last:0})):[{name:me}],who:new Map(),rev:Date.now(),timers:[]};
+  const N=net={role:"host",code,open,tm:!!old?.tm,seats:old?old.seats.map(s=>({...s,last:0})):[{name:me}],who:new Map(),rev:Date.now(),timers:[]};
   const info=()=>N.open&&N.bus.pub("info",{code,name:N.seats[0].name,n:N.seats.length,on:!!G});let lastInfo=0;
   N.bus=makeBus(()=>{if(net!==N)return;if(!V)lobby();info()});if(old){G=old.G;if(G){lastEv=G.ev.id;for(const i in seenPts)delete seenPts[i]}}G?refresh():lobby();awake();
   try{N.kp=await keys();N.topic=await topicOf(code)}catch{return home("This browser can't play online. Open the game from its web link.")}if(N.dead)return;
   const send=async(id,o)=>{const w=N.who.get(id);if(w){const m=await seal(w.a,o);if(!N.dead)N.bus.pub("g/"+id,{t:"e",...m})}};
   const away=()=>N.seats.filter((s,i)=>i&&G&&Date.now()-s.last>15000).map(s=>s.name);
-  N.push=()=>{clock();const aw=away();off=aw.length?`${aw.join(" and ")} ${aw.length>1?"are":"is"} away. The computer is helping.`:"";N.seats.forEach((s,i)=>{if(i&&s.id)send(s.id,{t:"s",rev:++N.rev,ack:s.q||0,emos:N.emos.filter(x=>Date.now()-x.at<9000).map(({id,p,e})=>({id,p,e})),off:aw.filter(n=>n!==s.name).length?off:"",names:N.seats.map(x=>x.name),v:G?timed(viewOf(G,i)):null,left:clk?clk.end-Date.now():0})});store({role:"host",code,open:N.open,G,seats:N.seats.map(({name,key})=>({name,key}))})};
+  N.push=()=>{clock();const aw=away();off=aw.length?`${aw.join(" and ")} ${aw.length>1?"are":"is"} away. The computer is helping.`:"";N.seats.forEach((s,i)=>{if(i&&s.id)send(s.id,{t:"s",rev:++N.rev,ack:s.q||0,emos:N.emos.filter(x=>Date.now()-x.at<9000).map(({id,p,e})=>({id,p,e})),off:aw.filter(n=>n!==s.name).length?off:"",names:N.seats.map(x=>x.name),tm:teamsOn(N),v:G?timed(viewOf(G,i)):null,left:clk?clk.end-Date.now():0})});store({role:"host",code,open:N.open,tm:N.tm,G,seats:N.seats.map(({name,key})=>({name,key}))})};
   N.emos=[];N.relay=o=>{if(N.emos.some(x=>x.id===o.id))return;N.emos=[...N.emos.filter(x=>Date.now()-x.at<9000),{...o,at:Date.now()}].slice(-8);emote(o);N.tell({t:"emo",o})};
   N.tell=o=>N.seats.forEach((s,i)=>i&&s.id&&send(s.id,o));
   N.bus.on("ask",()=>{if(N.open&&Date.now()-lastInfo>900){lastInfo=Date.now();setTimeout(info,Math.random()*400)}});
@@ -340,7 +352,7 @@ async function join(code,key=rnd(12)){
   N.bus.on("g/"+N.id,async d=>{if(net!==N)return;if(d.t==="rehi"){if(N.a){N.a=null;N.in=false;N.hello()}return}
     if(d.t==="wel"&&!N.a){try{N.a=await secretWith(N.kp.k,d.pub)}catch{return}return N.hello()}if(d.t!=="e"||!N.a)return;let m;try{m=await unseal(N.a,d)}catch{return}if(net!==N)return;N.rx=Date.now();
     if(m.t==="no")return home(m.no);if(m.t==="end")return home("The host closed the room.");if(m.t==="emo"){N.mine=N.mine.filter(x=>x.id!==m.o?.id);return emote(m.o)}
-    if(m.t==="s"&&m.rev>N.rev){if(Array.isArray(m.emos)&&V)m.emos.forEach(o=>{N.mine=N.mine.filter(x=>x.id!==o?.id);emote(o)});N.rev=m.rev;N.in=true;N.names=m.names;if(N.move&&m.ack>=N.move.q)N.move=null;N.q=Math.max(N.q,m.ack);store({role:"guest",code,key});const j=JSON.stringify([m.v,m.off]);if(j===N.old&&V)return;N.old=j;off=m.off;if(m.v){if(m.v.tid!==myTid){myTid=m.v.tid;myEnd=Date.now()+(+m.left||0)}V=m.v;draw()}else{V=null;lobby()}}});
+    if(m.t==="s"&&m.rev>N.rev){if(Array.isArray(m.emos)&&V)m.emos.forEach(o=>{N.mine=N.mine.filter(x=>x.id!==o?.id);emote(o)});N.rev=m.rev;N.in=true;N.names=m.names;N.tm=m.tm===true;if(N.move&&m.ack>=N.move.q)N.move=null;N.q=Math.max(N.q,m.ack);store({role:"guest",code,key});const j=JSON.stringify([m.v,m.off]);if(j===N.old&&V)return;N.old=j;off=m.off;if(m.v){if(m.v.tid!==myTid){myTid=m.v.tid;myEnd=Date.now()+(+m.left||0)}V=m.v;draw()}else{V=null;lobby()}}});
   N.mine=[];N.emo=o=>{N.mine.push({...o,at:Date.now()});say({a:"emo",id:o.id,e:o.e})};
   N.do=m=>{if(N.move)return;N.move={a:"move",q:++N.q,m};say(N.move)};
   N.hello();N.timers.push(setInterval(()=>{const now=Date.now();if(!N.in){N.hello();if(now-N.t0>16000&&!V){if(!N.bus.up()&&now-N.t0>40000)return home(NONET);if(N.bus.up()&&!N.slow){N.slow=true;off="No answer yet. Check the code, or ask the host to go back to the game. We'll keep trying.";lobby()}}}else{if(N.move)say(N.move);N.mine=N.mine.filter(x=>now-x.at<9000);N.mine.forEach(o=>say({a:"emo",id:o.id,e:o.e}))}
@@ -368,51 +380,53 @@ function home(err=""){
   G=V=null;mode="";off="";wipe();const s=stored(),h=/^#[A-Z0-9]{5}$/i.test(location.hash)?location.hash.slice(1).toUpperCase():"";
   app.innerHTML=`<div class="st wide"><div class="crew">${[0,1,2,3,4,5].map(i=>who(i)).join("")}</div><div><h1>Lighthouse Storm</h1><p class="mu" style="text-align:center;margin-top:6px">Grab gems. Stop before the storm! <span style="white-space:nowrap">Version ${VERSION}</span></p></div>${nameBox()}
   <p class="er fu" role="alert">${esc(err)}</p>${h?`<button class="big fu" data-a="go" data-c="${h}">Join room ${h}</button>`:s?`<button class="fu" data-a="resume">Return to room ${s.code}</button>`:""}
-  <div class="two big fu"><button data-a="rooms">Find a room</button><button data-a="make">Create a room</button><button class="s" data-a="solo">Play the computer</button><button class="s" data-a="local">Share one phone</button></div><button class="s fu" data-a="help">How to play</button></div>`;
+  <div class="two big fu"><button data-a="rooms">Find a room</button><button data-a="make">Create a room</button><button class="s" data-a="solo">Play the computer</button><button class="s" data-a="local">Share one phone</button></div><div class="two fu"><button class="s" data-a="team">2 vs 2 with robots</button><button class="s" data-a="help">How to play</button></div></div>`;
 }
 function roomsView(err){app.innerHTML=`<div class="st lr" style="justify-content:flex-start"><div class="hd fu"><h2>Find a room</h2><button class="s" data-a="home" aria-label="Back">✕</button></div><div class="col">${nameBox()}<div><label for="cd">Have a code?</label><div class="row"><input id="cd" maxlength="5" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="5 letters or numbers"><button class="k" data-a="code">Join</button></div></div><p class="er" role="alert" id="re">${esc(err)}</p></div><div class="col"><label>Open rooms</label><div class="li" id="rl" aria-live="polite"></div></div></div>`}
 function list(){const e=$("rl");if(!e||mode!=="rooms")return;const R=[...found].sort((a,b)=>(a[1].on||a[1].n>=MAX)-(b[1].on||b[1].n>=MAX)||(a[0]<b[0]?-1:1)),per=Math.max(2,Math.min(6,Math.floor((innerHeight-e.getBoundingClientRect().top-66)/53))),pages=Math.max(1,Math.ceil(R.length/per));page%=pages;
   const h=R.length?R.slice(page*per,page*per+per).map(([c,r])=>{const no=r.on||r.n>=MAX;return`<button data-a="go" data-c="${c}"${no?" disabled":""}>${who(0)}<b>${esc(r.name)}'s room</b><span>${r.on?"Playing":r.n>=MAX?"Full":r.n+" of "+MAX}</span></button>`}).join("")+(pages>1?`<button class="s" data-a="more" style="justify-content:center">More rooms (${page+1} of ${pages})</button>`:""):`<p class="mu">${net.bus.up()?Date.now()-net.t0<4500?"Looking for rooms…":"No open rooms right now. Create one and friends will see it here.":Date.now()-net.t0>9000?NONET:"Connecting…"}</p>`;if(e._h!==h){e._h=h;e.innerHTML=h}}
 function makeView(err=""){app.innerHTML=`<div class="st"><div class="hd"><h2>Create a room</h2><button class="s" data-a="home" aria-label="Back">✕</button></div>${nameBox()}<p class="er" role="alert">${esc(err)}</p><button class="big" data-a="open">Open room<small>Anyone can see your name and join</small></button><button class="big s" data-a="private">Private room<small>Only people with the code can join</small></button></div>`}
-function localView(){app.innerHTML=`<div class="st"><div class="hd"><h2>Share one phone</h2><button class="s" data-a="home" aria-label="Back">✕</button></div><p class="mu">Type 2 to 6 names. Pass the phone each turn.</p><div class="ins">${[0,1,2,3,4,5].map(i=>`<input id="p${i}" maxlength="14" autocomplete="off" aria-label="Player ${i+1}" placeholder="Player ${i+1}${i>1?" (optional)":""}" value="${i?"":esc(me)}">`).join("")}</div><p class="er" role="alert" id="le"></p><button class="big" data-a="golocal">Start game</button></div>`}
+function localView(){app.innerHTML=`<div class="st"><div class="hd"><h2>Share one phone</h2><button class="s" data-a="home" aria-label="Back">✕</button></div><p class="mu">Type 2 to 6 names. Pass the phone each turn. In teams, 1, 3 and 5 play against 2, 4 and 6.</p><div class="ins">${[0,1,2,3,4,5].map(i=>`<input id="p${i}" maxlength="14" autocomplete="off" aria-label="Player ${i+1}" placeholder="Player ${i+1}${i>1?" (optional)":""}" value="${i?"":esc(me)}">`).join("")}</div><p class="er" role="alert" id="le"></p><div class="two big"><button data-a="golocal">Start game</button><button class="s" data-a="golocalT">Start in teams</button></div></div>`}
 function lobby(){
-  const h=mode==="host",L=h?net.seats.map(s=>s.name):net.names,up=net.bus.up();
+  const h=mode==="host",L=h?net.seats.map(s=>s.name):net.names,up=net.bus.up(),tm=teamsOn(net),can=teamable(L.length);
   app.innerHTML=`<div class="st lr"><div class="col"><h2 style="text-align:center">${h?net.open?"Your open room":"Your private room":"Room "+esc(net.code)}</h2>${h?`<p class="mu" style="text-align:center">${up?net.open?"Friends can find it in the list, or use this code:":"Friends join with this code:":"Connecting…"}</p><p class="code">${net.code}</p>${location.protocol==="https:"&&navigator.share?'<button class="s" data-a="share">Share link</button>':""}`:`<p class="mu" style="text-align:center">${off||(L.length?"You're in! Waiting for the host to start.":"Connecting…")}</p>`}
-  </div><div class="col"><ul class="li${L.length>3?" duo":""}">${L.map((n,i)=>`<li>${who(i)}<b>${esc(n)}</b>${i?"":"<span>Host</span>"}</li>`).join("")}</ul>${h?`<button class="big" data-a="start"${L.length>1?"":" disabled"}>${L.length>1?"Start game":"Waiting for players…"}</button>`:""}<button class="s" data-a="home">Leave</button></div></div>`;
+  </div><div class="col"><ul class="li${L.length>3?" duo":""}">${L.map((n,i)=>`<li${tm?` class="t${i%2}"`:""}>${who(i)}<b>${esc(n)}</b>${tm?`<span>${TEAMS[i%2].split(" ")[0]}</span>`:i?"":"<span>Host</span>"}</li>`).join("")}</ul>${h&&L.length>2?`<div class="row"><button class="s" data-a="tm" aria-pressed="${tm}"${can?"":" disabled"}>${can?tm?"Teams: on":"Teams: off":"Teams: 4 or 6 players"}</button>${tm?'<button class="s" data-a="mix">Mix teams</button>':""}</div>`:""}${h?`<button class="big" data-a="start"${L.length>1?"":" disabled"}>${L.length>1?"Start game":"Waiting for players…"}</button>`:""}<button class="s" data-a="home">Leave</button></div></div>`;
 }
 function cover(){play(G.ev,G.P);const p=G.P[G.turn];sel=-1;app.innerHTML=`<div class="st" style="text-align:center"><p>${esc(G.pub)}</p><div class="crew">${who(G.turn)}</div><h2>Pass the phone to ${esc(p.name)}</h2><button class="big" data-a="ready" id="ready">I'm ${esc(p.name)}</button></div>`;$("ready").focus()}
 /* Who is playing now and who comes next, when there are 3 or more players */
+const tsum=(v,i)=>v.tm?v.P.reduce((s,x,k)=>s+(k%2===i%2?x.pts:0),0):v.P[i].pts;
 const tag=(v,i)=>v.fin||v.P.filter(x=>!x.out).length<3?"":i===v.turn?`<span class="tg now">Now</span>`:i===v.next?`<span class="tg">Next</span>`:"";
-/* Two reactions drawn for this game. The rest are normal emoji */
+/* Reactions drawn for this game. The rest are normal emoji */
 const FACE={
+booby:`<svg viewBox="0 0 100 100" aria-hidden="true">${[["translate(27 0) rotate(-7 0 60)",1],["translate(73 0) scale(-1 1) rotate(-7 0 60)",0]].map(([t,a])=>`<g transform="${t}"><path d="M-7 74v${a?16:9}M8 74v${a?9:16}" stroke="#4aa8e8" stroke-width="5" stroke-linecap="round"/><path d="M-7 ${a?88:80}l-13 9h17zM8 ${a?80:88}l-6 9h19z" fill="#4aa8e8" stroke="#1f6fae" stroke-width="1.500" stroke-linejoin="round"/><path d="M-20 58C-20 36-12 34 0 34s20 4 20 24S10 80 0 80s-20-4-20-22z" fill="#fff"/><path d="M-19 48c-9 6-8 22-2 28 8-4 12-16 9-27z" fill="#7a5538"/><path d="M-12 40C-14 14-8 6 2 6s15 8 13 18l-2 18z" fill="#d9b98c"/><path d="M-6 14l4 9M2 10l1 9M-8 25l5 6" stroke="#9a744c" stroke-width="2.500" stroke-linecap="round"/><path d="M12 18l17 6-16 7z" fill="#6f93a2" stroke="#4c6b79" stroke-width="1.500" stroke-linejoin="round"/><circle cx="8" cy="19" r="4" fill="#ffe27a"/><circle cx="9" cy="19" r="2" fill="#14263a"/></g>`).join("")}</svg>`,
 chad:`<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M20 100c2-14 14-18 30-18s28 4 30 18z" fill="#2a8f9c"/><path d="M36 74h28v14q-14 9-28 0z" fill="#d99a12"/><path d="M22 34q-1 24 1 34l13 19q14 7 28 0l13-19q2-10 1-34z" fill="#ffc93c"/><path d="M23 62l13 25q14 7 28 0l13-25-9 13q-18 9-36 0z" fill="#e8ab25"/><path d="M50 80v7" stroke="#a86f0c" stroke-width="3" stroke-linecap="round"/><path d="M19 40C14 12 36 2 58 5c20 0 27 14 23 35l-6-13q-24 5-42-5-9 6-14 18z" fill="#3b2a4a"/><path d="M20 39h60l-4 13q-11 7-22-3h-8q-11 10-22 3z" fill="#14263a"/><path d="M29 43h9M58 43h9" stroke="#4fc3c7" stroke-width="3" stroke-linecap="round"/><path d="M49 52l-3 9h8" fill="none" stroke="#a86f0c" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round"/><path d="M38 70q13 4 24-5" fill="none" stroke="#7a3f12" stroke-width="4" stroke-linecap="round"/></svg>`,
 point:`<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="44" cy="41" r="40" fill="#ffc93c"/><path d="M20 34l13 6-13 6M68 34l-13 6 13 6" fill="none" stroke="#5b3410" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 52h48c0 16-10 25-24 25S20 68 20 52z" fill="#6b1f2a"/><path d="M23 52h42v7H23z" fill="#fff"/><path d="M31 71q13-9 26 0-13 11-26 0z" fill="#ff6b6b"/><path d="M12 44c-7 8-8 16-2 17s8-8 2-17zM78 44c7 8 8 16 2 17s-8-8-2-17z" fill="#4fc3c7"/><g stroke="#8a5a0c" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" fill="#ffe08a"><path d="M99 66v32H78q-9 0-10-8l-1-10q0-10 10-12z"/><path d="M80 67q-3-13 6-14 7 0 7 13z"/><path d="M79 66C64 66 52 70 41 76a11.500 11.500 0 0 0 9 21c12-4 20-6 29-7z"/><path d="M80 80h11M80 89h11" fill="none"/></g><ellipse cx="45" cy="86" rx="6" ry="7.500" transform="rotate(-24 45 86)" fill="#fff6dc" stroke="#d9a83a" stroke-width="1.500"/></svg>`};
-const FNAME={chad:"Chad",point:"Laughing at you"},emoji=e=>FACE[e]||e;
-const REACT=["😱","😂","point","😡","🤫","chad","🖕"];let held={},freeSeen=0,sel=-1,sure=0,emoOn=false;
+const FNAME={booby:"Blue-footed boobies",chad:"Chad",point:"Laughing at you"},emoji=e=>FACE[e]||e;
+const REACT=["😱","😂","point","😡","🤫","chad","🖕","booby"];let held={},freeSeen=0,sel=-1,sure=0,emoOn=false;
 const faces=()=>REACT.map(e=>`<button class="em" data-a="emo" data-e="${e}" aria-label="React ${FNAME[e]||e}">${emoji(e)}</button>`).join("");
 function draw(){
   const v=V,m=v.P[v.me],on=v.turn===v.me&&!v.fin,need=v.min-v.drawn,q=v.pend,f=document.activeElement?.id,nu=v.n!==seen&&seen>=0;seen=v.n;if(!v.hand[sel])sel=-1;
   /* Equal cards share one pile, so every card is always in sight */
   const piles=[];v.hand.forEach((x,i)=>{const p=piles.find(p=>p.k===x.k);p?p.c++:piles.push({...x,i,c:1})});if(sel>=0)sel=piles.find(p=>p.k===v.hand[sel].k).i;
   const had=held[v.me];if(!had||had.n!==v.n||had.len!==v.hand.length){const now={};piles.forEach(p=>now[p.k]=p.c);held[v.me]={n:v.n,len:v.hand.length,now,neu:new Set(had?piles.filter(p=>p.c>(had.now[p.k]||0)).map(p=>p.k):[])}}const newK=held[v.me].neu;const c=v.hand[sel],k=c&&C[c.k],wait=net?.move,names=a=>a.map(i=>v.P[i].name).join(" and ");
-  const h=v.fin?v.fin.w.length>1?`${names(v.fin.w)} tie!`:mode!=="local"&&v.fin.w[0]===v.me?"You win!":`${names(v.fin.w)} wins!`:m.out?"You're out!":q?q.can?q.n?"Block the Block?":"Block it?":q.n?q.by===v.me?"You blocked!":`${v.P[q.by].name} blocked!`:q.p===v.me?"Wait…":`${v.P[q.p].name} plays ${C[q.k].n}`:on?v.danger?"Storm!":"Your turn":`${v.P[v.turn].name}'s turn`;
+  const h=v.fin?v.tm?v.fin.w.length===v.P.length?"It's a tie!":mode!=="local"&&v.fin.w.includes(v.me)?"Your team wins!":`${TEAMS[v.fin.w[0]%2]} wins!`:v.fin.w.length>1?`${names(v.fin.w)} tie!`:mode!=="local"&&v.fin.w[0]===v.me?"You win!":`${names(v.fin.w)} wins!`:m.out?"You're out!":q?q.can?q.n?"Block the Block?":"Block it?":q.n?q.by===v.me?"You blocked!":`${v.P[q.by].name} blocked!`:q.p===v.me?"Wait…":`${v.P[q.p].name} plays ${C[q.k].n}`:on?v.danger?"Storm!":"Your turn":`${v.P[v.turn].name}'s turn`;
   const plus=v.drawn>=6?4:v.drawn>=4?2:0,keep=v.pot?v.pot+plus:0;
   const tip=on&&!q&&!k&&!v.danger&&v.peek.length?`<p>You know the next ${v.peek.length>1?"2 cards":"card"}.</p><button data-a="peek">Look again</button>`:q&&q.can&&q.n?`<p><b>${esc(v.P[q.by].name)}</b> played a Block. Use yours to ${q.n%2?`make the <b>${C[q.k].n}</b> work`:`stop the <b>${C[q.k].n}</b> again`}?${clockBar(v,"wt")}</p>`:q&&q.n&&!q.can?"<p>Someone may block the Block. Wait a few seconds.</p>":q&&q.can?`<p>Use your <b>Block</b> to cancel the <b>${C[q.k].n}</b>${q.to===v.me?" aimed at you":""}?${clockBar(v,"wt")}</p>`:q&&q.p===v.me?"<p>Rivals have a few seconds to block your card.</p>":k?`<p><b>${k.n}.</b> ${k.d}${on&&!c.ok&&k.t==="Action"?` <b>${why(v,c.k)}</b>`:""}</p>${k.t==="Action"?`<button data-a="play" id="pl"${c.ok&&!wait?"":" disabled"}>Play</button>`:""}`:
-    `<p>${v.fin?"Thanks for playing!":on&&v.danger?"Your Lantern can block it. Without one, you lose a life and your gems at risk.":on&&need>0?`${v.drawn?"":"Start here: "}draw ${need===1?"a card":need+" cards"}. Tap your cards below to see what they do.`:on&&v.pot?`Keep your gems now, or draw again?${plus<4?` ${(plus?6:4)-v.drawn} more ${(plus?6:4)-v.drawn===1?"card":"cards"} for a +${plus?4:2} bonus.`:""}`:on?"No gems at risk. Draw again, or end your turn.":"Tap a card to see what it does. Send a reaction while you wait!"}</p>`;
+    `<p>${v.fin?"Thanks for playing!":on&&v.danger?v.lamp>=0&&v.lamp!==v.me?`<b>${esc(v.P[v.lamp].name)}</b> can use a Lantern for you. Without it, you lose a life and your gems at risk.`:"Your Lantern can block it. Without one, you lose a life and your gems at risk.":on&&need>0?`${v.drawn?"":"Start here: "}draw ${need===1?"a card":need+" cards"}. Tap your cards below to see what they do.`:on&&v.pot?`Keep your gems now, or draw again?${plus<4?` ${(plus?6:4)-v.drawn} more ${(plus?6:4)-v.drawn===1?"card":"cards"} for a +${plus?4:2} bonus.`:""}`:on?"No gems at risk. Draw again, or end your turn.":"Tap a card to see what it does. Send a reaction while you wait!"}</p>`;
   const act=v.fin?mode==="guest"?"<p class=\"mu\" style=\"margin:auto\">The host can start a new game.</p>":'<button data-a="again" id="b1">Play again</button>':
     q&&q.can?`<button data-a="block" id="b1"${wait?" disabled":""}>Block it</button><button class="s" data-a="pass" id="b2"${wait?" disabled":""}>Let it happen</button>`:
-    on&&v.danger?`<button data-a="shield" id="b1"${v.hand.some(x=>x.k==="lantern")&&!wait?"":" disabled"}>Use Lantern</button><button class="r" data-a="hit" id="b2"${wait?" disabled":""}>Lose 1 life</button>`:
+    on&&v.danger?`<button data-a="shield" id="b1"${v.lamp>=0&&!wait?"":" disabled"}>${v.lamp>=0&&v.lamp!==v.me?"Partner's Lantern":"Use Lantern"}</button><button class="r" data-a="hit" id="b2"${wait?" disabled":""}>Lose 1 life</button>`:
     on?`<button data-a="draw" id="b1"${wait||q?" disabled":""}>Draw a card</button><button class="s" data-a="save" id="b2"${need<=0&&!wait&&!q?"":" disabled"}>${keep?plus&&v.pot?`Keep ${v.pot} + ${plus} bonus`:`Keep ${pl(keep,"gem")}`:"End turn"}</button>`:faces();
   const strip=emoOn&&!q?.can&&on,cheer=v.fin&&mode!=="local";
   app.innerHTML=`<div class="gm"><div class="top"><b>${v.final&&!v.fin?"Last round!":`Goal: ${v.goal} gems`}</b>${(mode==="host"||mode==="guest")&&!v.fin?`<button class="s" data-a="face" aria-label="Reactions" aria-pressed="${emoOn}" style="font-size:28px">😀</button>`:""}<button class="s" data-a="sound" aria-label="Sound" aria-pressed="${!quiet}">${ICON()}</button><button class="s" data-a="help" aria-label="How to play">?</button><button class="s" data-a="leave" aria-label="Leave the game">✕</button></div>
-  <div class="op${v.P.length>4?" many":""}">${v.P.map((x,i)=>[x,i]).filter(a=>a[1]!==v.me).sort((a,b)=>(a[1]-v.me+v.P.length)%v.P.length-(b[1]-v.me+v.P.length)%v.P.length).map(([x,i])=>`<div class="${i===v.turn&&!v.fin?"on":""}${x.out?" out":""}">${tag(v,i)}<div class="x">${who(i)}<div><b>${esc(x.name)}</b>${lives(x.light)}</div></div>${bar(x,i,v.goal)}<div class="sm"><span>${pl(x.pts,"gem")}</span><span>${x.out?"Out":pl(x.cards,"card")}</span></div></div>`).join("")}</div>
-  <div class="tab${on?" on":""}${v.fin&&v.P.length>4?" six":""}">${v.fin?"":clockBar(v,"ck")}<div class="tc"><div${nu?' class="nu"':""}>${v.last&&v.last!=="back"?card(v.last):BACK}</div><span>${v.left} cards left</span><span class="sl">${pl(v.storms,"Storm")} left</span></div><div class="i"><h2>${esc(h)}</h2>${v.fin?`<p class="nt fw">${esc(v.fin.why)}</p><div class="rank">${v.P.map((x,i)=>[x,i]).sort((a,b)=>a[0].out-b[0].out||b[0].pts-a[0].pts).map(([x])=>`<div><span>${esc(x.name)}</span><span>${x.out?"Out":pl(x.pts,"gem")}</span></div>`).join("")}</div>`:`<p class="nt" aria-live="polite">${esc(off||v.note)}</p>${on?`<div class="gr">${GEM}<b>${v.pot}</b><span>at risk</span>${plus&&v.pot?`<span class="bc">+${plus} bonus</span>`:""}</div>${v.danger?"":`<div class="rk"><span>Storm chance ${v.risk}%</span><i><u style="width:${Math.min(100,v.risk*2.5)}%"></u></i></div>`}`:`<p>Cards drawn: <b>${v.drawn}</b></p>`}`}</div></div>
+  <div class="op${v.P.length>4?" many":""}">${v.P.map((x,i)=>[x,i]).filter(a=>a[1]!==v.me).sort((a,b)=>(a[1]-v.me+v.P.length)%v.P.length-(b[1]-v.me+v.P.length)%v.P.length).map(([x,i])=>`<div class="${v.tm?`t${i%2} `:""}${i===v.turn&&!v.fin?"on":""}${x.out?" out":""}">${tag(v,i)}<div class="x">${who(i)}<div><b>${esc(x.name)}</b>${lives(x.light)}</div></div>${v.tm?`<div class="tl">${i%2===v.me%2?"Partner":"Rival"}</div>`:bar(x,i,v.goal)}<div class="sm"><span>${pl(x.pts,"gem")}</span><span>${x.out?"Out":pl(x.cards,"card")}</span></div></div>`).join("")}</div>
+  <div class="tab${on?" on":""}${v.fin&&v.P.length>4?" six":""}">${v.fin?"":clockBar(v,"ck")}<div class="tc"><div${nu?' class="nu"':""}>${v.last&&v.last!=="back"?card(v.last):BACK}</div><span>${v.left} cards left</span><span class="sl">${pl(v.storms,"Storm")} left</span></div><div class="i"><h2>${esc(h)}</h2>${v.fin?`<p class="nt fw">${esc(v.fin.why)}</p><div class="rank">${v.tm?[v.me%2,1-v.me%2].map(t=>`<div><span>${TEAMS[t]}</span><span>${pl(tsum(v,t),"gem")}</span></div><p class="mu">${v.P.map((x,i)=>i%2===t?`${esc(x.name)} ${x.pts}`:"").filter(Boolean).join(", ")}</p>`).join(""):v.P.map((x,i)=>[x,i]).sort((a,b)=>a[0].out-b[0].out||b[0].pts-a[0].pts).map(([x])=>`<div><span>${esc(x.name)}</span><span>${x.out?"Out":pl(x.pts,"gem")}</span></div>`).join("")}</div>`:`<p class="nt" aria-live="polite">${esc(off||v.note)}</p>${on?`<div class="gr">${GEM}<b>${v.pot}</b><span>at risk</span>${plus&&v.pot?`<span class="bc">+${plus} bonus</span>`:""}</div>${v.danger?"":`<div class="rk"><span>Storm chance ${v.risk}%</span><i><u style="width:${Math.min(100,v.risk*2.5)}%"></u></i></div>`}`:`<p>Cards drawn: <b>${v.drawn}</b></p>`}`}</div></div>
   <div class="act">${act}</div><div class="tip${strip?" fc":""}">${strip?faces():tip}</div>
-  <div class="me"><div class="x">${who(v.me)}<span class="nm">${esc(m.name)}</span>${tag(v,v.me)}${lives(m.light)}<span><b>${m.pts}</b> of ${v.goal} safe</span></div>${bar(m,v.me,v.goal,on?keep:0)}</div>
-  ${cheer?`<div class="hand cheer"><p>${v.fin.w.includes(v.me)?"You won! Celebrate:":`Send a reaction to ${esc(names(v.fin.w))}:`}</p><div>${faces()}</div></div>`:`<div class="hand${piles.length>5?" two":""}">${piles.map(x=>`<button data-a="sel" data-i="${x.i}" id="h${x.i}" class="${x.i===sel?"sel":""}${on&&!x.ok&&C[x.k].t==="Action"?" dim":""}${newK.has(x.k)?" fresh":""}" style="background:${C[x.k].c}" aria-pressed="${x.i===sel}" aria-label="${C[x.k].n}${x.c>1?", "+x.c+" cards":""}${newK.has(x.k)?", new":""}: ${C[x.k].d}"><svg viewBox="0 0 200 190" aria-hidden="true">${ART[x.k]}</svg><span>${C[x.k].n}</span>${x.c>1?`<em>×${x.c}</em>`:""}${newK.has(x.k)?"<strong>New</strong>":""}</button>`).join("")||`<p>${m.out?"You can still watch and send reactions.":"No cards in your hand"}</p>`}</div>`}</div>`;
+  <div class="me"><div class="x">${who(v.me)}<span class="nm">${esc(m.name)}</span>${tag(v,v.me)}${lives(m.light)}<span><b>${tsum(v,v.me)}</b> of ${v.goal} ${v.tm?"team":"safe"}</span></div>${bar({name:v.tm?TEAMS[v.me%2]:m.name,pts:tsum(v,v.me)},v.me,v.goal,on?keep:0)}${v.tm?`<div class="rv t${1-v.me%2}"><span>Rivals <b>${tsum(v,v.me+1)}</b></span>${bar({name:TEAMS[1-v.me%2],pts:tsum(v,v.me+1)},(v.me+1)%v.P.length,v.goal)}</div>`:""}</div>
+  ${cheer?`<div class="hand cheer"><p>${v.fin.w.includes(v.me)?"You won! Celebrate:":`Send a reaction to ${v.tm?"the winners":esc(names(v.fin.w))}:`}</p><div>${faces()}</div></div>`:`<div class="hand${piles.length>5?" two":""}">${piles.map(x=>`<button data-a="sel" data-i="${x.i}" id="h${x.i}" class="${x.i===sel?"sel":""}${on&&!x.ok&&C[x.k].t==="Action"?" dim":""}${newK.has(x.k)?" fresh":""}" style="background:${C[x.k].c}" aria-pressed="${x.i===sel}" aria-label="${C[x.k].n}${x.c>1?", "+x.c+" cards":""}${newK.has(x.k)?", new":""}: ${C[x.k].d}"><svg viewBox="0 0 200 190" aria-hidden="true">${ART[x.k]}</svg><span>${C[x.k].n}</span>${x.c>1?`<em>×${x.c}</em>`:""}${newK.has(x.k)?"<strong>New</strong>":""}</button>`).join("")||`<p>${m.out?"You can still watch and send reactions.":"No cards in your hand"}</p>`}</div>`}</div>`;
   const e=f&&$(f);if(e&&!e.disabled)e.focus({preventScroll:true});const got=(v.free?.id||0)+(v.found?.id||0);
   if(got&&got!==freeSeen&&on){freeSeen=got;const f=v.free&&v.drawn===0&&v.plays===0?v.free:null,w=v.found&&v.drawn===0&&v.plays===0?v.found:null;
-    if(f||w)setTimeout(()=>{if(V?.turn===V?.me&&!V.fin&&V.drawn===0&&V.plays===0){show(`<div class="duel solo"><div class="ro2">${who(V.me,"hop")}${f?`<div class="cd">${card(f.k)}</div>`:`<div class="cd">${GEM}</div>`}</div>${w?`<b>+${w.v} lost ${w.v===1?"gem":"gems"}!</b><p style="margin:0;font-weight:700">A Storm hit your rival. Half of their gems reach you.</p>`:""}${f?`<b>Free card!</b><p style="margin:0;font-weight:700">You're in last place, so you get help.</p>`:""}</div>`,2600);snd("t3")}},mode==="local"?300:1500)}
+    if(f||w)setTimeout(()=>{if(V?.turn===V?.me&&!V.fin&&V.drawn===0&&V.plays===0){show(`<div class="duel solo"><div class="ro2">${who(V.me,"hop")}${f?`<div class="cd">${card(f.k)}</div>`:`<div class="cd">${GEM}</div>`}</div>${w?`<b>+${w.v} lost ${w.v===1?"gem":"gems"}!</b><p style="margin:0;font-weight:700">A Storm hit your ${w.a?"partner":"rival"}. Half of their gems reach you.</p>`:""}${f?`<b>Free card!</b><p style="margin:0;font-weight:700">You're in last place, so you get help.</p>`:""}</div>`,2600);snd("t3")}},mode==="local"?300:1500)}
   ticking(v,q?q.can:on);bars(v);play(v.ev,v.P,v);if(!v.fin&&on&&!wasOn)emoOn=false;if(on&&!wasOn&&mode!=="local"&&!["start","win"].includes(v.ev.t))setTimeout(()=>snd("turn"),500);wasOn=on;
 }
 const why=(v,k)=>v.pend?"Wait a moment.":v.danger?"Not during a Storm.":v.plays>=PLAYS?"You already played 2 cards.":k==="stop"?"You can already end your turn.":k==="raft"?"You need 2 gems at risk.":k==="seagull"?"Rivals have no cards.":"";
@@ -428,7 +442,7 @@ function timeUp(){
   if(mode!=="host"&&($("dl").open||$("tg").open||document.visibilityState!=="visible")){clkT=setTimeout(()=>{if(!clk)return;if($("dl").open||$("tg").open||document.visibilityState!=="visible")return timeUp();clk=null;refresh()},700);return}
   if($("tg").open)$("tg").close();const p=G.turn;
   if(G.pend)act(G,-1,{a:"time"});
-  else{act(G,p,{a:G.danger?G.P[p].hand.includes("lantern")?"shield":"hit":G.drawn<G.min?"draw":"save"});G.P[p].note="Time's up! "+G.P[p].note}
+  else{act(G,p,{a:G.danger?lamp(G,p)>=0?"shield":"hit":G.drawn<G.min?"draw":"save"});G.P[p].note="Time's up! "+G.P[p].note}
   sel=-1;if(mode==="local"&&G.turn!==p&&!G.fin){clk=null;clearTimeout(clkT);cover()}else refresh()
 }
 const clockBar=(v,c)=>v.tid?`<span class="${c}"><i style="animation-duration:${v.tot}ms;animation-delay:${Math.round(Math.max(0,myEnd-Date.now())-v.tot)}ms"></i></span>`:"";
@@ -436,10 +450,10 @@ function ticking(v,mine){if(v.tid===tickId)return;tickId=v.tid;ticks.forEach(cle
 /* ---------- Moves ---------- */
 function refresh(){clock();if(clk){myTid=clk.id;myEnd=clk.end}if(mode==="local"){V=timed(viewOf(G,G.turn));draw()}else if(mode==="solo"||mode==="host"){V=timed(viewOf(G,0));draw();if(mode==="host")net.push?.();referee();robots()}}
 function move(m){sel=-1;if(mode==="guest"){net.do({...m,tid:V.tid});return draw()}const was=G.turn;act(G,mode==="local"?G.turn:0,m);if(mode==="local"&&G.turn!==was&&!G.fin){clk=null;clearTimeout(clkT);cover()}else refresh()}
-function think(G,p){const j=G.P[p],know=j.peek[0];if(G.danger)return{a:j.hand.includes("lantern")?"shield":"hit"};const need=goal(G.P.length)-j.pts,lim=Math.max(1,Math.min(j.light>1?5:3,need));
+function think(G,p){const j=G.P[p],know=j.peek[0];if(G.danger)return{a:lamp(G,p)>=0?"shield":"hit"};const need=goalOf(G)-score(G,p),lim=Math.max(1,Math.min(j.light>1?5:3,need));
   const i=j.hand.findIndex(k=>canPlay(G,p,k)&&(k==="compass"?know==="storm":k==="raft"?G.pot>=4:k==="stop"?know==="storm"||G.min-G.drawn>1||j.light===1&&G.drawn===0:k==="spyglass"?G.pot>=2:true));if(i>=0){const k=j.hand[i],R=rivals(G,p,k).sort((a,b)=>G.P[b].pts-G.P[a].pts);return{a:"play",i,k,to:R[0]}}return G.drawn>=G.min&&(G.pot>=lim||know==="storm")?{a:"save"}:{a:"draw"}}
 /* The computer decides if it blocks; people have the time on the clock */
-const wantsBlock=(G,i)=>G.pend.n?(G.pend.n%2?G.pend.p===i:G.pend.to===i)?Math.random()<.75:Math.random()<.08:G.pend.to===i||G.pend.k==="raft"&&G.pot>=5||Math.random()<.2;
+const wantsBlock=(G,i)=>G.pend.n?(G.pend.n%2?same(G,G.pend.p,i):G.pend.to!==null&&same(G,G.pend.to,i))?Math.random()<.75:Math.random()<.08:G.pend.to===i||G.pend.k==="raft"&&G.pot>=5||Math.random()<.2;
 let refId=0;function referee(){if(!G||!G.pend||G.fin){refId=0;return}if(refId===G.pend.id)return;const id=refId=G.pend.id;
   const go=(p,a)=>{if(G?.pend?.id===id&&(mode==="solo"||mode==="host")){act(G,p,{a});refresh()}};
   G.pend.ask.forEach(i=>{if(i&&(mode==="solo"||Date.now()-(net?.seats?.[i]?.last||0)>15000))setTimeout(()=>{if(G?.pend?.id===id)go(i,wantsBlock(G,i)?"block":"pass")},1300)})}
@@ -447,8 +461,8 @@ let botT=0;function robots(){clearTimeout(botT);if(!G||G.fin||G.pend)return;cons
   botT=setTimeout(()=>{if(!G||G.fin||G.pend)return;act(G,G.turn,think(G,G.turn));refresh()},G.ev.t==="start"?3000:G.ev.t==="draw"?1100:1700)}
 const shown=new Set();let lane=0;
 function emote(o){if(!o||typeof o.id!=="string"||!REACT.includes(o.e)||!V||!V.P[o.p]||shown.has(o.id))return;shown.add(o.id);if(shown.size>200)shown.delete(shown.values().next().value);snd("tap");
-  const d=document.createElement("div");d.className="emo";d.style.left=[50,21,79][lane++%3]+"%";d.innerHTML=`<span>${emoji(o.e)}</span>${who(o.p)}<b>${esc(V.P[o.p].name)}${V.fin&&!V.fin.w.includes(o.p)?` → ${esc(V.fin.w.map(i=>V.P[i].name).join(", "))}`:""}</b>`;fx2.append(d);while(fx2.children.length>6)fx2.firstChild.remove();setTimeout(()=>d.remove(),2600)}
-const fresh=n=>{wipe();refId=0;clk=null;seen=-1;G=newGame(n,mode!=="local")};
+  const d=document.createElement("div");d.className="emo";d.style.left=[50,21,79][lane++%3]+"%";d.innerHTML=`<span>${emoji(o.e)}</span>${who(o.p)}<b>${esc(V.P[o.p].name)}${V.fin&&!V.fin.w.includes(o.p)?` → ${V.tm?V.fin.w.length===V.P.length?"everyone":TEAMS[V.fin.w[0]%2]:esc(V.fin.w.map(i=>V.P[i].name).join(", "))}`:""}</b>`;fx2.append(d);while(fx2.children.length>6)fx2.firstChild.remove();setTimeout(()=>d.remove(),2600)}
+const fresh=(n,tm=false)=>{wipe();refId=0;clk=null;seen=-1;G=newGame(n,mode!=="local",tm)};
 app.onclick=e=>{const b=e.target.closest("button[data-a]");if(!b||b.disabled)return;const a=b.dataset.a,er=t=>{const x=app.querySelector(".er");if(x)x.textContent=t};if(a!=="sound"&&a!=="emo")snd("tap");setName();
   const named=()=>{if(me)return true;er("Enter your name first.");$("nm")?.focus();return false};
   switch(a){
@@ -458,8 +472,10 @@ app.onclick=e=>{const b=e.target.closest("button[data-a]");if(!b||b.disabled)ret
   case"code":{const c=$("cd").value.toUpperCase().replace(/[^A-Z0-9]/g,"");if(!named())return;if(!isCode(c)){er("A room code has 5 letters or numbers.");return $("cd").focus()}return join(c)}
   case"resume":{const s=stored();if(!s)return home("That room has expired.");me=me||s.seats?.[0].name||"Player";return s.role==="host"?host(s.open,s):join(s.code,s.key)}
   case"solo":mode="solo";fresh([me||"You","Robo Gull"]);return refresh();
-  case"golocal":{const n=[0,1,2,3,4,5].map(i=>clean($("p"+i).value)).filter(Boolean);if(n.length<2||new Set(n).size<n.length){$("le").textContent=n.length<2?"Type at least 2 names.":"Use a different name for each player.";return}mode="local";fresh(n);return cover()}
-  case"ready":return refresh();case"start":fresh(net.seats.map(s=>s.name));return refresh();case"again":{const n=G.P.map(p=>p.name);fresh(n);return mode==="local"?cover():refresh()}
+  case"team":mode="solo";fresh([me||"You","Seal","Crab","Whale"],true);return refresh();
+  case"tm":net.tm=!teamsOn(net);lobby();net.push?.();return;case"mix":net.seats.splice(1,0,net.seats.pop());lobby();net.push?.();return;
+  case"golocal":case"golocalT":{const n=[0,1,2,3,4,5].map(i=>clean($("p"+i).value)).filter(Boolean);if(n.length<2||new Set(n).size<n.length){$("le").textContent=n.length<2?"Type at least 2 names.":"Use a different name for each player.";return}if(a==="golocalT"&&!teamable(n.length)){$("le").textContent="Teams need 4 or 6 names.";return}mode="local";fresh(n,a==="golocalT");return cover()}
+  case"ready":return refresh();case"start":fresh(net.seats.map(s=>s.name),teamsOn(net));return refresh();case"again":{const n=G.P.map(p=>p.name);fresh(n,G.tm);return mode==="local"?cover():refresh()}
   case"leave":if(V?.fin||Date.now()-sure<4000){if(mode==="host"||mode==="guest")store(null);return home()}sure=Date.now();b.textContent="Leave?";b.classList.add("sure");setTimeout(()=>{if(b.isConnected){b.textContent="✕";b.classList.remove("sure")}},4000);return;
   case"share":return navigator.share({title:"Lighthouse Storm",text:"Join my room: "+net.code,url:location.href.split("#")[0]+"#"+net.code}).catch(()=>{});
   case"peek":return peekShow(V.peek);case"face":emoOn=!emoOn;return draw();
@@ -471,15 +487,16 @@ app.onclick=e=>{const b=e.target.closest("button[data-a]");if(!b||b.disabled)ret
 };
 /* ---------- Help, one page at a time ---------- */
 const rows=a=>`<div class="cl">${a.map(k=>`${card(k)}<span><b>${C[k].n}.</b> ${C[k].d}</span>`).join("")}</div>`;
-const HELP=[["Watch: 59 seconds",""],
+const HELP=[["Watch: 65 seconds",""],
 ["The goal",`<div class="fig">${card("shell")}${card("pearl")}${card("anchor")}</div><p>Collect gems. The first to reach the goal starts the last round, and then <b>the most gems wins</b>. You also win if all your rivals run out of lives.</p><table class="dt"><tr><td>Players</td>${[2,3,4,5,6].map(n=>`<td>${n}</td>`).join("")}</tr><tr><td>Goal</td>${[2,3,4,5,6].map(n=>`<td>${goal(n)}</td>`).join("")}</tr></table>`],
 ["Your turn",`<ol><li><b>Draw a card.</b> Gems you draw are <b>at risk</b>.</li><li><b>Choose:</b> draw again for more gems, or press <b>Keep</b> to make them <b>safe</b>. Keeping ends your turn.</li><li>Play up to 2 action cards whenever you like in your turn.</li><li><b>You have 30 seconds for each move.</b> If time runs out, the game draws a card for you. If you can already stop, it keeps your gems.</li><li><b>Bonus:</b> draw 4 cards before you keep for +2 gems, or 6 cards for +4.</li></ol>`],
 ["Storms",`<div class="fig">${card("storm")}${card("lantern")}</div><p>A Storm ends your turn. You lose <b>1 life</b> and <b>all your gems at risk</b>. Safe gems stay safe.</p><p>A <b>Lantern</b> blocks one Storm.</p><p>You have <b>3 lives, and you can't get them back.</b> Lose all 3 and you're out of the game.</p>`],
 ["Action cards",rows(["stop","spyglass","compass","raft"])],
 ["Cards against rivals",rows(["wave","seagull","block"])+"<p>You can play up to 2 action cards per turn. Keep your Block for a rival's turn.</p>"],
+["Teams",`<div class="fig">${who(0)}${who(2)}</div><ol><li><b>4 or 6 players:</b> two teams, Blue and Orange. Your partners sit in every other seat.</li><li><b>Your gems count together.</b> The goal is ${TGOAL[4]} gems for 4 players, and ${TGOAL[6]} for 6.</li><li>No Lantern when a Storm hits? <b>Your partner's Lantern can save you.</b></li><li>You can't attack or block your partner. If you lose all your lives, your gems still count.</li><li>In a room, the host turns teams on. Mix teams changes the partners.</li></ol>`],
 ["The deck",(()=>{const D=[2,3,4,5,6].map(deckOf),R=(n,f)=>`<tr><td>${n}</td>${D.map(d=>`<td>${f(d)}</td>`).join("")}</tr>`;return`<div class="dw"><table class="dt"><tr><th>Players</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th></tr>${["storm","shell","pearl","anchor","lantern","block"].map(k=>R(C[k].n,d=>d.q[k])).join("")}${R("Action cards",d=>d.act)}${R("Cards at the start",d=>d.all)}</table><p>Everyone also starts with 1 Lantern and 2 action cards. The deck is shuffled once. Drawn cards don't come back, so count the Storms!</p></div>`})()],
 ["Good to know",`<ol><li>Rivals can't see what you draw. Only Storms are shown to everyone.</li><li>When a Storm hits, the next player picks up half of the lost gems.</li><li>If you're alone in last place, you get a free action card each turn.</li><li>You have 12 seconds to use a Block. A Block can be blocked too! There are none when you share one phone.</li><li>You can hold as many cards as you like. Equal cards share one pile.</li></ol>`]];
-let hp=0;function help(i){hp=i;const d=$("dl");$("dt").textContent=HELP[i][0];if(i)$("pg").innerHTML=HELP[i][1];else{$("pg").innerHTML=`<video id="vi" controls playsinline preload="none" poster="how-to-play.jpg?v=23" width="720" height="1280" aria-label="How to play, a short narrated video with captions"><source src="how-to-play.mp4?v=23" type="video/mp4"></video>`;$("vi").querySelector("source").onerror=()=>hp===0&&d.open&&help(1)}
+let hp=0;function help(i){hp=i;const d=$("dl");$("dt").textContent=HELP[i][0];if(i)$("pg").innerHTML=HELP[i][1];else{$("pg").innerHTML=`<video id="vi" controls playsinline preload="none" poster="how-to-play.jpg?v=24" width="720" height="1280" aria-label="How to play, a short narrated video with captions"><source src="how-to-play.mp4?v=24" type="video/mp4"></video>`;$("vi").querySelector("source").onerror=()=>hp===0&&d.open&&help(1)}
   $("pn").textContent=`${i+1} of ${HELP.length}`;$("pb").disabled=!i;$("px").textContent=i===HELP.length-1?"Done":i?"Next":"Read the rules";if(!d.open)d.showModal()}
 $("pb").onclick=()=>help(hp-1);$("px").onclick=()=>hp===HELP.length-1?$("dl").close():help(hp+1);$("ce").onclick=()=>$("dl").close();$("dl").onclose=()=>{$("vi")?.pause();$("pg").innerHTML=""};
 /* Load the newest version by itself, but never in the middle of a game */
